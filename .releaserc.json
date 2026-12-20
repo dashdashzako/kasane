@@ -4,9 +4,16 @@
     "@semantic-release/commit-analyzer",
     "@semantic-release/release-notes-generator",
     [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "pnpm build-only && tar -czf kasane-${nextRelease.version}.tar.gz -C dist .",
+        "successCmd": "echo \"published=true\" >> \"$GITHUB_OUTPUT\" && echo \"version=${nextRelease.version}\" >> \"$GITHUB_OUTPUT\""
+      }
+    ],
+    [
       "@semantic-release/github",
       {
-        "assets": ["dist/**"]
+        "assets": [{ "path": "kasane-*.tar.gz", "label": "Site build" }]
       }
     ]
   ]

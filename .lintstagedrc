@@ -1,4 +1,5 @@
 {
-  "*.{ts,vue,json,yaml}": ["prettier --write", "eslint"],
-  "*.md": "markdownlint"
+  "*.{ts,vue}": ["prettier --write", "eslint --fix", "oxlint --fix"],
+  "*.{json,yaml,yml}": "prettier --write",
+  "*.md": "markdownlint-cli2"
 }

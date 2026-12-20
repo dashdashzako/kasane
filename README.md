@@ -24,10 +24,42 @@ pnpm run build
 
 ```sh
 pnpm run test:unit
+pnpm run test:coverage # fails under 90% coverage
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Develop components with [Storybook](https://storybook.js.org/)
+
+```sh
+pnpm run storybook
+```
+
+Every story is also a Vitest browser test (`pnpm run test:storybook`): its `play` function and
+accessibility checks run, then the page is compared with a reference screenshot.
+
+Reference screenshots live next to the stories in `__screenshots__/` and are only produced by CI,
+in the Playwright image pinned in `.github/workflows/ci.yml`, so they never depend on your OS.
+Locally, `pnpm run test:storybook` skips the comparison (set `CI=true` to run it anyway; macOS and
+Windows captures are git-ignored).
+
+- When the "Storybook and visual regression" job fails, download its `visual-regression-report`
+  artifact: `.vitest-attachments/` holds the actual and diff images, and
+  `npx vite preview --outDir vitest-report` opens the Vitest report.
+- When the new screenshots are the right ones, add the `update-screenshots` label to the pull
+  request. The "Update visual references" workflow commits the new references to the branch and
+  runs CI again.
+  It does not run for pull requests from forks or on `main`: push the branch to this repository
+  and run the workflow on it instead.
+
+### Lint with [ESLint](https://eslint.org/) and [Oxlint](https://oxc.rs/)
 
 ```sh
 pnpm run lint
+pnpm run format
 ```
+
+## Commits and releases
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), checked by
+commitlint on commit and in CI. On `main`, [semantic-release](https://semantic-release.gitbook.io/)
+picks the next version from them: when a release is due, it builds the site, publishes a GitHub
+release with the build attached, and the site is deployed to GitHub Pages.

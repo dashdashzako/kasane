@@ -32,8 +32,15 @@ coverage
 /cypress/videos/
 /cypress/screenshots/
 
-# Vitest
-__screenshots__/
+# Vitest (reference screenshots in __screenshots__/ are versioned, Linux CI ones only)
+.vitest-attachments/
+vitest-report/
+__screenshots__/**/*-darwin.png
+__screenshots__/**/*-win32.png
+
+# Storybook
+storybook-static/
+*storybook.log
 
 # Vite
 *.timestamp-*-*.mjs

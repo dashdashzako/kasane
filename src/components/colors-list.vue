@@ -8,7 +8,7 @@ const { contrastColor = '#FFFFFF' } = defineProps<{
 
 <template>
   <ol>
-    <li v-for="color in colors" :key="color.kanji" :style="`--color: ${color.hex}`">
+    <li v-for="color in colors" :key="color.hepburn" :style="`--color: ${color.hex}`">
       <router-link
         :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
         :aria-label="color.kanji"

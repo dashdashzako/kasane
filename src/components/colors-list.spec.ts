@@ -1,7 +1,8 @@
-import { expect, it } from 'vitest'
 import { render } from '@testing-library/vue'
+import { expect, it } from 'vitest'
 
 import router from '@/router/index'
+
 import ColorsList from './colors-list.vue'
 
 it('should render colors links', () => {

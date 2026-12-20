@@ -1,45 +1,38 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import { colors } from '../../data/colors'
 import { computed, watchEffect } from 'vue'
+import { useRoute } from 'vue-router'
+
 import ColorsList from '@/components/colors-list.vue'
+import HexCode from '@/components/hex-code.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
-import HexCode from '@/components/hex-code.vue'
+import { defaultColor, findColorByHepburn } from '@/data/colors'
 
 const route = useRoute()
 
-const fallbackColor: (typeof colors)[number] = {
-  hepburn: 'shiro',
-  hex: '#FFFFFF',
-  kanji: '白',
-  reading: 'しろ',
-  section: 'さ行',
-}
-
 const { supportsAnimations } = useBrowserCapabilities()
 
-const currentColor = computed(() => {
-  const color = colors.find(({ hepburn }) => hepburn === route.params.hepburn)
+const currentColor = computed(() => findColorByHepburn(route.params.hepburn) ?? defaultColor)
 
-  if (color) {
-    return color
-  }
+// Jump straight to the swatch on first load, animate only when moving between colors.
+let isFirstScroll = true
 
-  return fallbackColor
-})
+watchEffect(
+  () => {
+    const element = document.getElementById(route.params.hepburn)
 
-watchEffect(() => {
-  const element = document.getElementById(route.params.hepburn)
+    if (!element) {
+      return
+    }
 
-  if (!element) {
-    return
-  }
+    const scrollBehavior: ScrollOptions['behavior'] =
+      supportsAnimations.value && !isFirstScroll ? 'smooth' : 'auto'
 
-  const scrollBehavior: ScrollOptions['behavior'] = supportsAnimations.value ? 'smooth' : 'auto'
-
-  element.scrollIntoView({ behavior: scrollBehavior, block: 'center' })
-})
+    isFirstScroll = false
+    element.scrollIntoView({ behavior: scrollBehavior, block: 'center' })
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
