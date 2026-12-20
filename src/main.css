@@ -1,6 +1,5 @@
 :root {
-  --container-border-size: 0.5rem;
-  --container-height: calc(100dvh - 2 * var(--container-border-size));
+  --container-height: 100dvh;
 
   font-family:
     'Zen Old Mincho',
@@ -19,8 +18,8 @@
   overflow-wrap: anywhere;
   line-break: strict;
 
-  border: var(--container-border-size) solid #111;
-  background-color: #f7fcfe;
+  color: #2b2b2b;
+  background-color: #f5f1e8;
 }
 
 *,
@@ -35,4 +34,28 @@ body {
   padding: 0;
   height: 100dvh;
   overflow: hidden;
+}
+
+.pill {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+
+  border: 1px solid #2b2b2b;
+  border-radius: 999px;
+  background: transparent;
+  color: #2b2b2b;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background-color: #2b2b2b;
+    color: #f5f1e8;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 }

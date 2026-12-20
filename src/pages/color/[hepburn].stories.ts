@@ -24,7 +24,7 @@ const withColor = (hepburn: string): Story['loaders'] => [
 export const LightColor: Story = {
   loaders: withColor('sakurairo'),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('桜色')
+    await expect(canvas.getByRole('heading', { level: 2, name: '桜色' })).toBeVisible()
   },
 }
 
@@ -35,6 +35,6 @@ export const DarkColor: Story = {
 export const UnknownColor: Story = {
   loaders: withColor('unknown'),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('白')
+    await expect(canvas.getByRole('heading', { level: 2, name: '白' })).toBeVisible()
   },
 }
