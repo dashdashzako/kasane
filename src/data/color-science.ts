@@ -53,6 +53,19 @@ export const perceivedLightnessOf = (hex: string) => {
   return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
 }
 
+/** WCAG relative luminance, from 0 for black to 1 for white. */
+export const relativeLuminanceOf = (hex: string) => {
+  const [r, g, b] = toRgb(hex).map(toLinear) as [number, number, number]
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * Black or white, whichever reads best on the colour. The two contrast ratios cross at a
+ * luminance of about 0.18, where both are above 4.5:1, so text always meets WCAG AA.
+ */
+export const inkFor = (hex: string) => (relativeLuminanceOf(hex) > 0.179 ? '#000000' : '#FFFFFF')
+
 const hueOf = ([r, g, b]: [number, number, number], max: number, delta: number) => {
   if (delta === 0) {
     return 0

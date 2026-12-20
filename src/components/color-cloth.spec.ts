@@ -20,22 +20,39 @@ describe('<color-cloth>', () => {
     expect(document.getElementById('aiiro')).not.toBeNull()
   })
 
-  it('labels vertical stripes with their kanji and marks the selected one', () => {
-    const { container, getByRole } = renderCloth({ selected: 'aiiro' })
+  it('groups stripes in one row per family and marks the selected one', () => {
+    const { getAllByRole, getByRole } = renderCloth({ selected: 'aiiro' })
 
-    expect(container.querySelectorAll('.label')).toHaveLength(3)
+    expect(getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
+      'Reds',
+      'Blues',
+      'Greys and neutrals',
+    ])
     expect(getByRole('link', { name: '藍色 あいいろ' }).getAttribute('aria-current')).toBe('true')
     expect(getByRole('link', { name: '紅 くれない' }).hasAttribute('aria-current')).toBe(false)
   })
 
-  it('opens the selected band, which can be added as a layer', async () => {
-    const { container, emitted, getByRole, getByText } = renderCloth({
+  it('previews the colour under the pointer or keyboard focus', async () => {
+    const { container, emitted, getByRole } = renderCloth()
+    const link = getByRole('link', { name: '藍色 あいいろ' })
+
+    await fireEvent.pointerEnter(link.parentElement as Element)
+    await fireEvent.pointerLeave(container.querySelector('.cloth') as Element)
+    await fireEvent.focusIn(link)
+    await fireEvent.focusOut(link)
+
+    expect(emitted('preview')).toEqual([[colors[1]], [null], [colors[1]], [null]])
+  })
+
+  it('stacks named bands and opens the selected one, which can be added as a layer', async () => {
+    const { emitted, getByRole, getByText, queryAllByRole } = renderCloth({
       orientation: 'horizontal',
       selected: 'aiiro',
     })
 
-    expect(container.querySelectorAll('.label')).toHaveLength(0)
-    expect(getByText(/あいいろ · Aiiro/)).not.toBeNull()
+    expect(queryAllByRole('group')).toHaveLength(0)
+    expect(getByRole('link', { name: '紅くれない' }).textContent).toContain('紅')
+    expect(getByText('Aiiro')).not.toBeNull()
 
     await fireEvent.click(getByRole('button', { name: 'Add layer' }))
 

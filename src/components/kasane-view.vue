@@ -10,7 +10,7 @@ import LayeringPanel from '@/components/layering-panel.vue'
 import LayeringSheet from '@/components/layering-sheet.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
 import { useLayers } from '@/composables/use-layers'
-import { families, sortForCloth, traitsOf } from '@/data/color-science'
+import { romajiOf, sortForCloth, traitsOf } from '@/data/color-science'
 import { colors } from '@/data/colors'
 
 const { layout, selected } = defineProps<{
@@ -21,9 +21,6 @@ const { layout, selected } = defineProps<{
 
 const cloth = sortForCloth(colors)
 const familyOf = new Map(cloth.map((color) => [color.hepburn, traitsOf(color.hex).family]))
-const familyWidths = families.map(
-  (family, index) => cloth.filter(({ hepburn }) => familyOf.get(hepburn) === index).length,
-)
 
 const isNarrowViewport = useMediaQuery('(max-width: 45rem)')
 const isPhone = computed(() => (layout ? layout === 'phone' : isNarrowViewport.value))
@@ -31,6 +28,7 @@ const { add, anchor, clear, harmonise, layers, remove } = useLayers()
 
 const family = ref<null | number>(null)
 const sheetOpen = ref(false)
+const previewed = ref<Color | null>(null)
 
 const bands = computed(() =>
   family.value === null
@@ -68,7 +66,14 @@ watchEffect(
         <ruby>襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
       </h1>
       <p class="subtitle">Traditional Colors of Japan</p>
-      <p v-if="!isPhone" class="hint">Hover the cloth to read a colour, click to select it</p>
+      <p v-if="!isPhone" class="hint">
+        <template v-if="previewed">
+          <span class="swatch" :style="{ backgroundColor: previewed.hex }" />
+          <span class="kanji">{{ previewed.kanji }}</span>
+          {{ previewed.reading }} · {{ romajiOf(previewed) }} · {{ previewed.hex }}
+        </template>
+        <template v-else>Hover the cloth to read a colour, click to select it</template>
+      </p>
     </header>
 
     <FamilyTabs v-if="isPhone" v-model="family" class="tabs" />
@@ -79,18 +84,9 @@ watchEffect(
         :orientation="isPhone ? 'horizontal' : 'vertical'"
         :selected="selected?.hepburn"
         @add="add"
+        @preview="previewed = $event"
       />
     </nav>
-
-    <div v-if="!isPhone" class="families" aria-hidden="true">
-      <span
-        v-for="(item, index) in families"
-        :key="item.key"
-        :style="{ flexGrow: familyWidths[index] }"
-      >
-        {{ item.kanji }}
-      </span>
-    </div>
 
     <LayeringPanel
       v-if="!isPhone"
@@ -122,9 +118,8 @@ watchEffect(
   display: grid;
   grid-template-areas:
     'header panel'
-    'cloth panel'
-    'families panel';
-  grid-template-rows: auto minmax(0, 1fr) auto;
+    'cloth panel';
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) 26rem;
 
   height: var(--container-height);
@@ -160,31 +155,34 @@ rt {
 }
 
 .hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  min-height: 2rem;
   margin: 0 0 0 auto;
+
   font-size: 0.8125rem;
   color: #5b5750;
+  font-variant-numeric: tabular-nums;
+
+  .swatch {
+    width: 1.25rem;
+    height: 1.25rem;
+
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  }
+
+  .kanji {
+    font-size: 1.25rem;
+    color: #2b2b2b;
+  }
 }
 
 .cloth {
   grid-area: cloth;
   min-height: 0;
-}
-
-.families {
-  grid-area: families;
-
-  display: flex;
-  padding: 0.5rem 1.75rem 1rem;
-
-  font-size: 0.8125rem;
-  color: #5b5750;
-
-  span {
-    flex-basis: 0;
-    min-width: 0;
-    padding-left: 0.375rem;
-    border-left: 1px solid #b9b2a3;
-  }
 }
 
 .panel {

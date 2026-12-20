@@ -5,7 +5,9 @@ import {
   harmonise,
   HARMONY_STEP,
   hueDistance,
+  inkFor,
   perceivedLightnessOf,
+  relativeLuminanceOf,
   romajiOf,
   sortForCloth,
   traitsOf,
@@ -24,6 +26,23 @@ describe('perceivedLightnessOf', () => {
 
   it('sees yellow as lighter than blue', () => {
     expect(perceivedLightnessOf('#FFFF00')).toBeGreaterThan(perceivedLightnessOf('#0000FF'))
+  })
+})
+
+describe('inkFor', () => {
+  const contrast = (a: string, b: string) => {
+    const [light, dark] = [relativeLuminanceOf(a), relativeLuminanceOf(b)].sort((x, y) => y - x)
+
+    return ((light as number) + 0.05) / ((dark as number) + 0.05)
+  }
+
+  it('writes black on light colours and white on dark ones', () => {
+    expect(inkFor('#FFFFFF')).toBe('#000000')
+    expect(inkFor('#000000')).toBe('#FFFFFF')
+  })
+
+  it.each(colors)('gives $hepburn text with at least 4.5:1 contrast', ({ hex }) => {
+    expect(contrast(hex, inkFor(hex))).toBeGreaterThanOrEqual(4.5)
   })
 })
 

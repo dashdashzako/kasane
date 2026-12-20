@@ -27,6 +27,16 @@ describe('<kasane-view>', () => {
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()
   })
 
+  it('names the colour under the pointer in the header', async () => {
+    const { getByRole, getByText } = renderView()
+
+    await fireEvent.pointerEnter(
+      getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
+    )
+
+    expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
+  })
+
   it('adds the selected colour from the panel', async () => {
     const { getByRole } = renderView({ selected: color('aiiro') })
 
