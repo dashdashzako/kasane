@@ -32,8 +32,13 @@ coverage
 /cypress/videos/
 /cypress/screenshots/
 
-# Vitest
-__screenshots__/
+# Vitest (reference screenshots in __screenshots__/ are versioned)
+.vitest-attachments/
+vitest-report/
+
+# Storybook
+storybook-static/
+*storybook.log
 
 # Vite
 *.timestamp-*-*.mjs
