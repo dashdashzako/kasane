@@ -38,6 +38,8 @@ accessibility checks run, then the page is compared with a reference screenshot.
 
 Reference screenshots live next to the stories in `__screenshots__/` and are only produced by CI,
 in the Playwright image pinned in `.github/workflows/ci.yml`, so they never depend on your OS.
+Locally, `pnpm run test:storybook` skips the comparison (set `CI=true` to run it anyway; macOS and
+Windows captures are git-ignored).
 
 - When the "Storybook and visual regression" job fails, download its `visual-regression-report`
   artifact: `.vitest-attachments/` holds the actual and diff images, and
@@ -45,6 +47,8 @@ in the Playwright image pinned in `.github/workflows/ci.yml`, so they never depe
 - When the new screenshots are the right ones, add the `update-screenshots` label to the pull
   request. The "Update visual references" workflow commits the new references to the branch and
   runs CI again.
+  It does not run for pull requests from forks or on `main`: push the branch to this repository
+  and run the workflow on it instead.
 
 ### Lint with [ESLint](https://eslint.org/) and [Oxlint](https://oxc.rs/)
 

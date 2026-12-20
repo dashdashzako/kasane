@@ -47,6 +47,8 @@ export default mergeConfig(
           plugins: [
             storybookTest({ configDir: fileURLToPath(new URL('./.storybook', import.meta.url)) }),
           ],
+          // Screenshots are compared in CI only (CI=true locally to try them anyway).
+          define: { __VISUAL_REGRESSION__: JSON.stringify(Boolean(process.env.CI)) },
           test: {
             name: 'storybook',
             setupFiles: ['.storybook/vitest.setup.ts'],
