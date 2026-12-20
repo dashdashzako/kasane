@@ -1,8 +1,13 @@
 import type { StorybookConfig } from '@storybook/vue3-vite'
 import type { PluginOption } from 'vite'
 
+// vite-plugin-vue-devtools also adds the inspector, which annotates every component.
 const isVueDevTools = (plugin: PluginOption) =>
-  !!plugin && 'name' in plugin && plugin.name.startsWith('vite-plugin-vue-devtools')
+  !!plugin &&
+  'name' in plugin &&
+  ['vite-plugin-vue-devtools', 'vite-plugin-vue-inspector'].some((name) =>
+    plugin.name.startsWith(name),
+  )
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.ts'],
