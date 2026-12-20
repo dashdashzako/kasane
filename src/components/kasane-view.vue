@@ -159,8 +159,11 @@ rt {
   align-items: center;
   gap: 0.5rem;
 
-  min-height: 2rem;
+  /* A fixed box, so that naming a colour never moves the header nor the cloth under it. */
+  align-self: center;
+  height: 2rem;
   margin: 0 0 0 auto;
+  line-height: 1;
 
   font-size: 0.8125rem;
   color: #5b5750;
