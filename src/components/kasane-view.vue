@@ -70,9 +70,11 @@ watchEffect(
         <template v-if="previewed">
           <span class="swatch" :style="{ backgroundColor: previewed.hex }" />
           <span class="kanji">{{ previewed.kanji }}</span>
-          {{ previewed.reading }} · {{ romajiOf(previewed) }} · {{ previewed.hex }}
+          <span class="text">
+            {{ previewed.reading }} · {{ romajiOf(previewed) }} · {{ previewed.hex }}
+          </span>
         </template>
-        <template v-else>Hover the cloth to read a colour, click to select it</template>
+        <span v-else class="text">Hover the cloth to read a colour, click to select it</span>
       </p>
     </header>
 
@@ -150,8 +152,10 @@ rt {
 }
 
 .subtitle {
+  flex: none;
   margin: 0;
   font-size: 1rem;
+  white-space: nowrap;
 }
 
 .hint {
@@ -159,10 +163,18 @@ rt {
   align-items: center;
   gap: 0.5rem;
 
-  /* A fixed box, so that naming a colour never moves the header nor the cloth under it. */
+  /*
+   * A fixed, single-line box that takes the room left by the title, so that naming a colour
+   * never moves the header nor the cloth under it, whatever the window width.
+   */
+  overflow: hidden;
+  flex: 1;
   align-self: center;
+  justify-content: flex-end;
+
+  min-width: 0;
   height: 2rem;
-  margin: 0 0 0 auto;
+  margin: 0;
   line-height: 1;
 
   font-size: 0.8125rem;
@@ -170,6 +182,7 @@ rt {
   font-variant-numeric: tabular-nums;
 
   .swatch {
+    flex: none;
     width: 1.25rem;
     height: 1.25rem;
 
@@ -178,8 +191,16 @@ rt {
   }
 
   .kanji {
+    flex: none;
     font-size: 1.25rem;
     color: #2b2b2b;
+  }
+
+  .text {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
