@@ -14,6 +14,9 @@ const { supportsAnimations } = useBrowserCapabilities()
 
 const currentColor = computed(() => findColorByHepburn(route.params.hepburn) ?? defaultColor)
 
+// Jump straight to the swatch on first load, animate only when moving between colors.
+let isFirstScroll = true
+
 watchEffect(
   () => {
     const element = document.getElementById(route.params.hepburn)
@@ -22,8 +25,10 @@ watchEffect(
       return
     }
 
-    const scrollBehavior: ScrollOptions['behavior'] = supportsAnimations.value ? 'smooth' : 'auto'
+    const scrollBehavior: ScrollOptions['behavior'] =
+      supportsAnimations.value && !isFirstScroll ? 'smooth' : 'auto'
 
+    isFirstScroll = false
     element.scrollIntoView({ behavior: scrollBehavior, block: 'center' })
   },
   { flush: 'post' },

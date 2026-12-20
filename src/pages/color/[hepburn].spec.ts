@@ -1,4 +1,5 @@
 import { render } from '@testing-library/vue'
+import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import router from '@/router/index'
@@ -31,12 +32,30 @@ describe('color page', () => {
     expect(getByRole('heading', { level: 1, name: '白' })).not.toBeNull()
   })
 
-  it('scrolls the selected swatch into view', async () => {
-    await renderPage('akaneiro')
+  it.each(['akaneiro', 'karacha-2'])('scrolls the %s swatch into view', async (hepburn) => {
+    await renderPage(hepburn)
 
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
-      behavior: 'auto',
-      block: 'center',
-    })
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView)
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'auto', block: 'center' })
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById(hepburn))
+  })
+
+  it('jumps to the swatch on first load and animates later moves', async () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false })
+    await renderPage('akaneiro')
+    await router.push({ name: '/color/[hepburn]', params: { hepburn: 'karacha' } })
+    await flushPromises()
+
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView)
+
+    expect(scrollIntoView.mock.contexts).toEqual([
+      document.getElementById('akaneiro'),
+      document.getElementById('karacha'),
+    ])
+    expect(scrollIntoView.mock.calls).toEqual([
+      [{ behavior: 'auto', block: 'center' }],
+      [{ behavior: 'smooth', block: 'center' }],
+    ])
   })
 })
