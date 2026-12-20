@@ -1,4 +1,4 @@
-type Color = {
+export type Color = {
   section: string
   hepburn: string
   hex: string
@@ -209,7 +209,13 @@ export const colors: Color[] = [
     kanji: '木蘭色',
     hepburn: 'mokuranjiki',
   },
-  { section: 'か行', hex: '#B98C46', reading: 'きがらちゃ', kanji: '黄唐茶', hepburn: 'kigaracha' },
+  {
+    section: 'か行',
+    hex: '#B98C46',
+    reading: 'きがらちゃ',
+    kanji: '黄唐茶',
+    hepburn: 'kigaracha-2',
+  },
   {
     section: 'は行',
     hex: '#BB5548',
@@ -905,13 +911,13 @@ export const colors: Color[] = [
     hepburn: 'sensaicha',
   },
   { section: 'は行', hex: '#2F5D50', reading: 'びろうど', kanji: '天鵞絨', hepburn: 'biroudo' },
-  { section: 'か行', hex: '#554738', reading: 'くりいろ', kanji: '涅色', hepburn: 'kuriiro' },
+  { section: 'か行', hex: '#554738', reading: 'くりいろ', kanji: '涅色', hepburn: 'kuriiro-2' },
   {
     section: 'さ行',
     hex: '#474B42',
     reading: 'せんさいちゃ',
     kanji: '仙斎茶',
-    hepburn: 'sensaicha',
+    hepburn: 'sensaicha-2',
   },
   { section: 'は行', hex: '#522F60', reading: 'ぶどういろ', kanji: '葡萄色', hepburn: 'budouiro' },
   { section: 'さ行', hex: '#6C3524', reading: 'さびいろ', kanji: '錆色', hepburn: 'sabiiro' },
@@ -931,7 +937,7 @@ export const colors: Color[] = [
     kanji: '藍墨茶',
     hepburn: 'aisumicha',
   },
-  { section: 'か行', hex: '#783C1D', reading: 'からちゃ', kanji: '唐茶', hepburn: 'karacha' },
+  { section: 'か行', hex: '#783C1D', reading: 'からちゃ', kanji: '唐茶', hepburn: 'karacha-2' },
   { section: 'ま行', hex: '#3A5B52', reading: 'むしあお', kanji: '虫襖', hepburn: 'mushiao' },
   { section: 'あ行', hex: '#6C2C2F', reading: 'えびちゃ', kanji: '葡萄茶', hepburn: 'ebicha' },
   {
@@ -1024,7 +1030,7 @@ export const colors: Color[] = [
   },
   { section: 'さ行', hex: '#47585C', reading: 'さびねず', kanji: '錆鼠', hepburn: 'sabinezu' },
   { section: 'ま行', hex: '#5A544B', reading: 'みるちゃ', kanji: '海松茶', hepburn: 'mirucha' },
-  { section: 'あ行', hex: '#773C30', reading: 'えびちゃ', kanji: '海老茶', hepburn: 'ebicha' },
+  { section: 'あ行', hex: '#773C30', reading: 'えびちゃ', kanji: '海老茶', hepburn: 'ebicha-2' },
   {
     section: 'た行',
     hex: '#455765',
@@ -1274,7 +1280,7 @@ export const colors: Color[] = [
     kanji: '裏葉柳',
     hepburn: 'urahayanagi',
   },
-  { section: 'あ行', hex: '#D6C6AF', reading: 'あまいろ', kanji: '亜麻色', hepburn: 'amairo' },
+  { section: 'あ行', hex: '#D6C6AF', reading: 'あまいろ', kanji: '亜麻色', hepburn: 'amairo-2' },
   { section: 'さ行', hex: '#F7BD8F', reading: 'しゃれがき', kanji: '洒落柿', hepburn: 'sharegaki' },
   { section: 'あ行', hex: '#C8C2BE', reading: 'うるみいろ', kanji: '潤色', hepburn: 'urumiiro' },
   {
@@ -1285,7 +1291,13 @@ export const colors: Color[] = [
     hepburn: 'choujiiro',
   },
   { section: 'は行', hex: '#C0C6C9', reading: 'はいあお', kanji: '灰青', hepburn: 'haiao' },
-  { section: 'あ行', hex: '#BADCAD', reading: 'うすもえぎ', kanji: '薄萌葱', hepburn: 'usumoegi' },
+  {
+    section: 'あ行',
+    hex: '#BADCAD',
+    reading: 'うすもえぎ',
+    kanji: '薄萌葱',
+    hepburn: 'usumoegi-2',
+  },
   { section: 'な行', hex: '#F1BF99', reading: 'にくいろ', kanji: '肉色', hepburn: 'nikuiro' },
   { section: 'か行', hex: '#C8C2C6', reading: 'かすみいろ', kanji: '霞色', hepburn: 'kasumiiro' },
   { section: 'あ行', hex: '#F6B894', reading: 'あかこう', kanji: '赤香', hepburn: 'akakou' },
@@ -1306,7 +1318,7 @@ export const colors: Color[] = [
     kanji: '石竹色',
     hepburn: 'sekichikuiro',
   },
-  { section: 'あ行', hex: '#F0CFA0', reading: 'うすこう', kanji: '薄香', hepburn: 'usukou' },
+  { section: 'あ行', hex: '#F0CFA0', reading: 'うすこう', kanji: '薄香', hepburn: 'usukou-2' },
   { section: 'や行', hex: '#C8D5BB', reading: 'やなぎねず', kanji: '柳鼠', hepburn: 'yanaginezu' },
   { section: 'さ行', hex: '#BED2C3', reading: 'せいじねず', kanji: '青磁鼠', hepburn: 'seijinezu' },
   {
@@ -1510,3 +1522,14 @@ export const colors: Color[] = [
   { section: 'か行', hex: '#FFFFFC', reading: 'ごふんいろ', kanji: '胡粉色', hepburn: "gofun'iro" },
   { section: 'さ行', hex: '#FFFFFF', reading: 'しろ', kanji: '白', hepburn: 'shiro' },
 ]
+
+export const defaultColor: Color = {
+  section: 'さ行',
+  hex: '#FFFFFF',
+  reading: 'しろ',
+  kanji: '白',
+  hepburn: 'shiro',
+}
+
+export const findColorByHepburn = (hepburn: string): Color | undefined =>
+  colors.find((color) => color.hepburn === hepburn)
