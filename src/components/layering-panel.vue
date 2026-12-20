@@ -89,8 +89,10 @@ const emit = defineEmits<{
     color: #5b5750;
   }
 
+  /* The copy button starts flush with the names above it, and clears their last line. */
   .hex {
-    margin: 0 0 0 -1rem;
+    margin: 0.25rem 0 0;
+    padding: 0.125rem 0.5rem;
     font-size: 0.875rem;
   }
 }
