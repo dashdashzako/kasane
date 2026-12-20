@@ -3,6 +3,8 @@ name: Update visual references
 # Approve new screenshots after checking the visual-regression-report artifact:
 # add the "update-screenshots" label to the pull request (or run this workflow on a branch).
 # The references are regenerated in the same browser image as CI and committed to the branch.
+# Not for main, and not for pull requests from forks (their token cannot push): a maintainer
+# regenerates those references on a branch of this repository.
 on:
   pull_request:
     types: [labeled]
@@ -11,7 +13,10 @@ on:
 jobs:
   update:
     name: Update reference screenshots
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'update-screenshots'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref_name != 'main') ||
+      (github.event.label.name == 'update-screenshots' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
