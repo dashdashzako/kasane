@@ -10,15 +10,17 @@ const {
 } = defineProps<{
   /** How far down the V of the outer collar goes, in pixels. */
   depth?: number
-  /** Outer collar first. */
-  layers: readonly Color[]
+  /** Outer collar first; an empty layer (`null`) lets the next one show through. */
+  layers: readonly (Color | null)[]
   /** Width of each inner collar band, in pixels. */
   step?: number
 }>()
 
+const filled = computed(() => layers.flatMap((color, index) => (color ? [{ color, index }] : [])))
+
 const label = computed(() =>
-  layers.length
-    ? `Kimono collar layering ${layers.map(({ kanji }) => kanji).join(', ')}`
+  filled.value.length
+    ? `Kimono collar layering ${filled.value.map(({ color }) => color.kanji).join(', ')}`
     : 'Empty kimono collar',
 )
 </script>
@@ -26,8 +28,8 @@ const label = computed(() =>
 <template>
   <div class="collar" role="img" :aria-label="label" :style="{ '--depth': `${depth}px` }">
     <div
-      v-for="(color, index) in layers"
-      :key="color.hepburn"
+      v-for="{ color, index } in filled"
+      :key="index"
       class="layer"
       :style="{
         backgroundColor: color.hex,

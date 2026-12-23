@@ -8,17 +8,20 @@ import { families, inkFor, romajiOf, traitsOf } from '@/data/color-science'
 
 const {
   colors,
+  layer = 1,
   orientation = 'vertical',
   selected,
 } = defineProps<{
   colors: readonly Color[]
+  /** The layer, counted from 1, that “Put in layer” fills. */
+  layer?: number
   /** One row of stripes per family, or horizontal bands stacked (on phones). */
   orientation?: 'horizontal' | 'vertical'
   selected?: string
 }>()
 
 const emit = defineEmits<{
-  add: [color: Color]
+  place: [color: Color]
   /** The colour under the pointer or keyboard focus, `null` once it leaves. */
   preview: [color: Color | null]
 }>()
@@ -69,7 +72,9 @@ const rows = computed(() =>
           <div v-if="orientation === 'horizontal' && color.hepburn === selected" class="details">
             <span class="romaji">{{ romajiOf(color) }}</span>
             <HexCode :key="color.hepburn" class="hex" :hex-code="color.hex" />
-            <button type="button" class="add" @click="emit('add', color)">Add layer</button>
+            <button type="button" class="add" @click="emit('place', color)">
+              Put in layer {{ layer }}
+            </button>
           </div>
         </li>
       </ol>

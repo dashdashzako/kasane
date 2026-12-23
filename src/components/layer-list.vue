@@ -1,49 +1,62 @@
 <script setup lang="ts">
 import type { Color } from '@/data/colors'
 
+import VisuallyHidden from '@/components/visually-hidden.vue'
 import { romajiOf } from '@/data/color-science'
 
 const {
+  active,
   anchor,
   compact = false,
   layers,
 } = defineProps<{
+  /** The layer that colours go into, counted from 0. */
+  active?: number
   anchor?: Color
   /** One line per layer, without readings nor remove buttons. */
   compact?: boolean
-  layers: readonly Color[]
+  /** Outer collar first; `null` for an empty layer. */
+  layers: readonly (Color | null)[]
 }>()
 
-const emit = defineEmits<{ remove: [color: Color] }>()
+const emit = defineEmits<{ remove: [index: number]; select: [index: number] }>()
 </script>
 
 <template>
   <ol class="layers" :class="{ compact }">
-    <li v-for="(color, index) in layers" :key="color.hepburn">
-      <span v-if="!compact" class="index">{{ index + 1 }}</span>
-      <span class="swatch" :style="{ backgroundColor: color.hex }" />
-      <span class="names">
-        <span class="kanji">{{ color.kanji }}</span>
-        <span class="muted">
-          <template v-if="!compact">{{ color.reading }} · {{ romajiOf(color) }} · </template>
-          <span class="hex">{{ color.hex }}</span>
-          <template v-if="color.hepburn === anchor?.hepburn"> · anchor</template>
-        </span>
-      </span>
+    <li v-for="(color, index) in layers" :key="index" :class="{ active: index === active }">
       <button
-        v-if="!compact"
+        type="button"
+        class="layer"
+        :aria-pressed="index === active"
+        @click="emit('select', index)"
+      >
+        <span class="index">
+          <VisuallyHidden>{{ `Layer ${index + 1}, ` }}</VisuallyHidden>
+          <span aria-hidden="true">{{ index + 1 }}</span>
+        </span>
+        <span class="swatch" :class="{ empty: !color }" :style="{ backgroundColor: color?.hex }" />
+        <span v-if="color" class="names">
+          <span class="kanji">{{ color.kanji }}</span>
+          <span class="muted">
+            <template v-if="!compact">{{ color.reading }} · {{ romajiOf(color) }} · </template>
+            <span class="hex">{{ color.hex }}</span>
+            <template v-if="color.hepburn === anchor?.hepburn"> · anchor</template>
+          </span>
+        </span>
+        <span v-else class="names muted">Empty</span>
+      </button>
+      <button
+        v-if="color && !compact"
         type="button"
         class="remove"
-        :aria-label="`Remove ${color.kanji}`"
-        @click="emit('remove', color)"
+        :aria-label="`Empty layer ${index + 1}`"
+        @click="emit('remove', index)"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" />
         </svg>
       </button>
-    </li>
-    <li v-if="!layers.length" class="muted empty">
-      No layer yet: pick a colour, then “Add layer”.
     </li>
   </ol>
 </template>
@@ -63,16 +76,48 @@ const emit = defineEmits<{ remove: [color: Color] }>()
 li {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
 
-  padding: 0.375rem 0;
-  border-bottom: 1px solid #e6e0d3;
+  border-radius: 0.5rem;
+  box-shadow: inset 0 -1px 0 #e6e0d3;
+
+  &:hover {
+    background-color: rgb(0 0 0 / 4%);
+  }
+
+  &.active {
+    background-color: #efe9dc;
+    box-shadow: inset 0 0 0 1.5px #2b2b2b;
+  }
 }
 
 .compact li {
-  gap: 0.5rem;
-  padding: 0;
+  box-shadow: none;
+
+  &.active {
+    box-shadow: inset 0 0 0 1.5px #2b2b2b;
+  }
+}
+
+.layer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  padding: 0.375rem 0.5rem;
   border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compact .layer {
+  gap: 0.5rem;
+  padding: 0.125rem 0.375rem;
 }
 
 .index {
@@ -87,6 +132,12 @@ li {
 
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+
+  &.empty {
+    box-shadow: none;
+    outline: 1px dashed #8a8478;
+    outline-offset: -1px;
+  }
 }
 
 .compact .swatch {
@@ -125,11 +176,6 @@ li {
 .hex {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.empty {
-  border: 0;
-  font-size: 0.875rem;
 }
 
 .remove {

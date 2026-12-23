@@ -44,8 +44,9 @@ describe('<color-cloth>', () => {
     expect(emitted('preview')).toEqual([[colors[1]], [null], [colors[1]], [null]])
   })
 
-  it('stacks named bands and opens the selected one, which can be added as a layer', async () => {
+  it('stacks named bands and opens the selected one, which can be put in a layer', async () => {
     const { emitted, getByRole, getByText, queryAllByRole } = renderCloth({
+      layer: 3,
       orientation: 'horizontal',
       selected: 'aiiro',
     })
@@ -54,14 +55,14 @@ describe('<color-cloth>', () => {
     expect(getByRole('link', { name: '紅くれない' }).textContent).toContain('紅')
     expect(getByText('Aiiro')).not.toBeNull()
 
-    await fireEvent.click(getByRole('button', { name: 'Add layer' }))
+    await fireEvent.click(getByRole('button', { name: 'Put in layer 3' }))
 
-    expect(emitted('add')).toEqual([[colors[1]]])
+    expect(emitted('place')).toEqual([[colors[1]]])
   })
 
   it('keeps every band closed without a selection', () => {
     const { queryByRole } = renderCloth({ orientation: 'horizontal' })
 
-    expect(queryByRole('button', { name: 'Add layer' })).toBeNull()
+    expect(queryByRole('button', { name: /Put in layer/ })).toBeNull()
   })
 })

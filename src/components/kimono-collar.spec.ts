@@ -29,6 +29,19 @@ describe('<kimono-collar>', () => {
     )
   })
 
+  it('keeps each layer at its place when one is empty', () => {
+    const { container, getByRole } = render(KimonoCollar, {
+      props: { layers: [layers[0] as Color, null, layers[2] as Color, null], step: 20 },
+    })
+    const shapes = [...container.querySelectorAll<HTMLElement>('.layer')]
+
+    expect(getByRole('img').getAttribute('aria-label')).toBe('Kimono collar layering 濃色, 白')
+    expect(shapes.map(({ style }) => style.transform)).toEqual([
+      'translateY(0px)',
+      'translateY(-40px)',
+    ])
+  })
+
   it('shows an empty collar without layers', () => {
     const { getByRole } = render(KimonoCollar, { props: { layers: [] } })
 

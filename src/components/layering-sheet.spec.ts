@@ -7,17 +7,18 @@ import { type Color, findColorByHepburn } from '@/data/colors'
 import LayeringSheet from './layering-sheet.vue'
 
 const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
-const layers = [color('kokiiro'), color('kurenai')]
+const layers = [color('kokiiro'), color('kurenai'), null, null]
 
 const renderSheet = (initiallyOpen = false) => {
   const open = ref(initiallyOpen)
   const result = render(LayeringSheet, {
     props: {
+      active: 1,
       layers,
       open: open.value,
       'onUpdate:open': async (value: boolean) => {
         open.value = value
-        await result.rerender({ layers, open: value })
+        await result.rerender({ active: 1, layers, open: value })
       },
     },
   })
@@ -40,16 +41,17 @@ describe('<layering-sheet>', () => {
     const { handle, queryByRole } = renderSheet()
 
     expect(handle().getAttribute('aria-label')).toBe('Show layer details')
-    expect(queryByRole('button', { name: 'Remove 紅' })).toBeNull()
+    expect(queryByRole('button', { name: 'Empty layer 2' })).toBeNull()
   })
 
   it('opens and closes when the handle is tapped', async () => {
-    const { handle, open, getByRole } = renderSheet()
+    const { getByRole, getByText, handle, open } = renderSheet()
 
     await fireEvent.click(handle())
 
     expect(open.value).toBe(true)
-    expect(getByRole('button', { name: 'Remove 紅' })).not.toBeNull()
+    expect(getByRole('button', { name: 'Empty layer 2' })).not.toBeNull()
+    expect(getByText(/Harmonise keeps 紅 in layer 2/)).not.toBeNull()
 
     await fireEvent.click(handle())
 
@@ -120,13 +122,15 @@ describe('<layering-sheet>', () => {
   it('passes layer actions on', async () => {
     const { emitted, getByRole, handle } = renderSheet()
 
-    await fireEvent.click(getByRole('button', { name: 'Harmonise' }))
+    await fireEvent.click(getByRole('button', { name: /^Layer 4/ }))
+    await fireEvent.click(getByRole('button', { name: 'Harmonise around layer 2' }))
     await fireEvent.click(getByRole('button', { name: 'Clear' }))
     await fireEvent.click(handle())
-    await fireEvent.click(getByRole('button', { name: 'Remove 紅' }))
+    await fireEvent.click(getByRole('button', { name: 'Empty layer 2' }))
 
+    expect(emitted('select')).toEqual([[3]])
     expect(emitted('harmonise')).toHaveLength(1)
     expect(emitted('clear')).toHaveLength(1)
-    expect(emitted('remove')).toEqual([[color('kurenai')]])
+    expect(emitted('remove')).toEqual([[1]])
   })
 })

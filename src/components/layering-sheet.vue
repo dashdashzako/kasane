@@ -4,18 +4,22 @@ import { computed, ref } from 'vue'
 
 import type { Color } from '@/data/colors'
 
+import HarmonyNote from '@/components/harmony-note.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 
-const { anchor, layers } = defineProps<{
+const { active, anchor, layers } = defineProps<{
+  /** The layer that colours go into, counted from 0. */
+  active: number
   anchor?: Color
-  layers: readonly Color[]
+  layers: readonly (Color | null)[]
 }>()
 
 const emit = defineEmits<{
   clear: []
   harmonise: []
-  remove: [color: Color]
+  remove: [index: number]
+  select: [index: number]
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
@@ -110,23 +114,31 @@ const style = computed(() =>
       />
       <LayerList
         class="list"
-        :layers="layers"
+        :active="active"
         :anchor="anchor"
         :compact="!open"
+        :layers="layers"
         @remove="emit('remove', $event)"
+        @select="emit('select', $event)"
       />
     </div>
 
+    <HarmonyNote v-if="open" class="note" :active="active" :layers="layers" />
     <div class="actions">
       <button
         type="button"
         class="pill harmonise"
-        :disabled="!layers.length"
+        :disabled="!layers[active]"
         @click="emit('harmonise')"
       >
-        Harmonise
+        Harmonise around layer {{ active + 1 }}
       </button>
-      <button type="button" class="pill" :disabled="!layers.length" @click="emit('clear')">
+      <button
+        type="button"
+        class="pill"
+        :disabled="layers.every((color) => !color)"
+        @click="emit('clear')"
+      >
         Clear
       </button>
     </div>
@@ -250,6 +262,12 @@ const style = computed(() =>
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+}
+
+.note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  color: #5b5750;
 }
 
 .actions {

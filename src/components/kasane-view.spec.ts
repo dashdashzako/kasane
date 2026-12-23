@@ -37,13 +37,14 @@ describe('<kasane-view>', () => {
     expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
   })
 
-  it('adds the selected colour from the panel', async () => {
+  it('puts the selected colour in the layer picked in the panel', async () => {
     const { getByRole } = renderView({ selected: color('aiiro') })
 
-    await fireEvent.click(getByRole('button', { name: 'Add layer' }))
+    await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
+    await fireEvent.click(getByRole('button', { name: 'Put in layer 3' }))
 
     expect(getByRole('img').getAttribute('aria-label')).toBe(
-      'Kimono collar layering 紅, 長春色, 石竹色, 藍色',
+      'Kimono collar layering 濃色, 紅, 藍色, 石竹色',
     )
   })
 
@@ -71,17 +72,18 @@ describe('<kasane-view>', () => {
     ).toBeNull()
   })
 
-  it('adds, removes, harmonises and clears layers from the sheet', async () => {
+  it('fills, harmonises, empties and clears layers from the sheet', async () => {
     const { getByRole } = renderView({ layout: 'phone', selected: color('aiiro') })
     const collar = () => getByRole('img').getAttribute('aria-label')
 
-    await fireEvent.click(getByRole('button', { name: 'Add layer' }))
-    await fireEvent.click(getByRole('button', { name: 'Harmonise' }))
+    await fireEvent.click(getByRole('button', { name: /^Layer 2/ }))
+    await fireEvent.click(getByRole('button', { name: 'Put in layer 2' }))
+    await fireEvent.click(getByRole('button', { name: 'Harmonise around layer 2' }))
 
     expect(collar()).toBe('Kimono collar layering 褐返, 藍色, 舛花色, 天色')
 
     await fireEvent.click(getByRole('button', { name: 'Show layer details' }))
-    await fireEvent.click(getByRole('button', { name: 'Remove 天色' }))
+    await fireEvent.click(getByRole('button', { name: 'Empty layer 4' }))
 
     expect(collar()).toBe('Kimono collar layering 褐返, 藍色, 舛花色')
 

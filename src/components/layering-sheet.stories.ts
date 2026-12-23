@@ -12,11 +12,13 @@ const meta = {
   title: 'Components/LayeringSheet',
   component: LayeringSheet,
   args: {
+    active: 1,
     anchor: color('kurenai'),
     layers: [color('kokiiro'), color('kurenai'), color("choushun'iro"), color('sekichikuiro')],
     onClear: fn(),
     onHarmonise: fn(),
     onRemove: fn(),
+    onSelect: fn(),
   },
   decorators: [
     () => ({
@@ -41,6 +43,6 @@ export const Open: Story = {
       'aria-expanded',
       'true',
     )
-    await expect(canvas.getByRole('button', { name: 'Remove 紅' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Empty layer 2' })).toBeVisible()
   },
 }

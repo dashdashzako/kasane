@@ -1,22 +1,26 @@
 <script setup lang="ts">
 import type { Color } from '@/data/colors'
 
+import HarmonyNote from '@/components/harmony-note.vue'
 import HexCode from '@/components/hex-code.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import { romajiOf } from '@/data/color-science'
 
-const { anchor, layers, selected } = defineProps<{
+const { active, anchor, layers, selected } = defineProps<{
+  /** The layer that colours go into, counted from 0. */
+  active: number
   anchor?: Color
-  layers: readonly Color[]
+  layers: readonly (Color | null)[]
   selected?: Color
 }>()
 
 const emit = defineEmits<{
-  add: [color: Color]
   clear: []
   harmonise: []
-  remove: [color: Color]
+  place: [color: Color]
+  remove: [index: number]
+  select: [index: number]
 }>()
 </script>
 
@@ -29,24 +33,36 @@ const emit = defineEmits<{
         <p>{{ selected.reading }} · {{ romajiOf(selected) }}</p>
         <HexCode :key="selected.hepburn" class="hex" :hex-code="selected.hex" />
       </div>
-      <button type="button" class="pill" @click="emit('add', selected)">Add layer</button>
+      <button type="button" class="pill" @click="emit('place', selected)">
+        Put in layer {{ active + 1 }}
+      </button>
     </section>
 
     <p class="eyebrow">Kasane no irome · 襲の色目</p>
     <h2 id="layering-title" class="title">Your layering</h2>
-    <p class="muted">
-      Harmonise keeps the colour added last as an anchor and adds neighbours within 15° of hue, one
-      lightness step apart.
-    </p>
+    <p class="muted">Layer 1 is the outer collar. Pick a layer, then put a colour in it.</p>
 
     <KimonoCollar class="collar" :layers="layers" />
-    <LayerList class="list" :layers="layers" :anchor="anchor" @remove="emit('remove', $event)" />
+    <LayerList
+      class="list"
+      :active="active"
+      :anchor="anchor"
+      :layers="layers"
+      @remove="emit('remove', $event)"
+      @select="emit('select', $event)"
+    />
 
+    <HarmonyNote class="muted note" :active="active" :layers="layers" />
     <div class="actions">
-      <button type="button" class="pill" :disabled="!layers.length" @click="emit('harmonise')">
-        Harmonise
+      <button type="button" class="pill" :disabled="!layers[active]" @click="emit('harmonise')">
+        Harmonise around layer {{ active + 1 }}
       </button>
-      <button type="button" class="pill" :disabled="!layers.length" @click="emit('clear')">
+      <button
+        type="button"
+        class="pill"
+        :disabled="layers.every((color) => !color)"
+        @click="emit('clear')"
+      >
         Clear
       </button>
     </div>
@@ -141,10 +157,14 @@ const emit = defineEmits<{
   flex: 1;
 }
 
+.note {
+  margin-top: 1rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.625rem;
-  padding-top: 1rem;
+  padding-top: 0.75rem;
 }
 </style>

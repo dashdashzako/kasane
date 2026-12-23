@@ -24,7 +24,7 @@ const familyOf = new Map(cloth.map((color) => [color.hepburn, traitsOf(color.hex
 
 const isNarrowViewport = useMediaQuery('(max-width: 45rem)')
 const isPhone = computed(() => (layout ? layout === 'phone' : isNarrowViewport.value))
-const { add, anchor, clear, harmonise, layers, remove } = useLayers()
+const { active, anchor, clear, harmonise, layers, place, remove, select } = useLayers()
 
 const family = ref<null | number>(null)
 const sheetOpen = ref(false)
@@ -84,8 +84,9 @@ watchEffect(
       <ColorCloth
         :colors="isPhone ? bands : cloth"
         :orientation="isPhone ? 'horizontal' : 'vertical'"
+        :layer="active + 1"
         :selected="selected?.hepburn"
-        @add="add"
+        @place="place"
         @preview="previewed = $event"
       />
     </nav>
@@ -93,22 +94,26 @@ watchEffect(
     <LayeringPanel
       v-if="!isPhone"
       class="panel"
+      :active="active"
       :anchor="anchor"
       :layers="layers"
       :selected="selected"
-      @add="add"
       @clear="clear"
       @harmonise="harmonise"
+      @place="place"
       @remove="remove"
+      @select="select"
     />
     <LayeringSheet
       v-else
       v-model:open="sheetOpen"
+      :active="active"
       :anchor="anchor"
       :layers="layers"
       @clear="clear"
       @harmonise="harmonise"
       @remove="remove"
+      @select="select"
     />
   </div>
 </template>

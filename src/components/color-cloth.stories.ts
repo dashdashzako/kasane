@@ -13,7 +13,7 @@ const blues = cloth.filter(({ hex }) => families[traitsOf(hex).family]?.key === 
 const meta = {
   title: 'Components/ColorCloth',
   component: ColorCloth,
-  args: { colors: cloth, onAdd: fn() },
+  args: { colors: cloth, onPlace: fn() },
   decorators: [
     () => ({ template: '<nav aria-label="Colours" style="height: 100dvh"><story /></nav>' }),
   ],
@@ -34,15 +34,15 @@ export const Vertical: Story = {
 }
 
 export const Horizontal: Story = {
-  args: { colors: blues, orientation: 'horizontal', selected: 'aiiro' },
+  args: { colors: blues, layer: 2, orientation: 'horizontal', selected: 'aiiro' },
   decorators: [
     () => ({
       template: '<div style="width: 390px; height: 100dvh; overflow-y: auto"><story /></div>',
     }),
   ],
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Add layer' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Put in layer 2' }))
 
-    await expect(args.onAdd).toHaveBeenCalledOnce()
+    await expect(args.onPlace).toHaveBeenCalledOnce()
   },
 }
