@@ -129,11 +129,13 @@ watchEffect(
 }
 
 header {
+  container-type: inline-size;
   grid-area: header;
 
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0 1rem;
 
   padding: 1.25rem 1.75rem 0.875rem;
 }
@@ -201,6 +203,13 @@ rt {
     min-width: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* When the title leaves too little room, the colour details get their own line under it. */
+  @container (max-width: 45rem) {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-top: 0.5rem;
   }
 }
 
