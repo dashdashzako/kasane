@@ -17,7 +17,7 @@ describe('<color-cloth>', () => {
     const { getAllByRole, getByRole } = renderCloth()
 
     expect(getAllByRole('link')).toHaveLength(3)
-    expect(getByRole('link', { name: '藍色 あいいろ' }).getAttribute('href')).toBe('#/color/aiiro')
+    expect(getByRole('link', { name: '藍色 あいいろ' }).getAttribute('href')).toBe('/color/aiiro')
     expect(document.getElementById('aiiro')).not.toBeNull()
   })
 
