@@ -42,6 +42,13 @@ describe('page', () => {
     expect(getByText('#FFFFFF')).not.toBeNull()
   })
 
+  it('opens links shared when addresses had a hash', async () => {
+    const { getByText } = await renderAt('/#/color/akaneiro')
+
+    expect(router.currentRoute.value.fullPath).toBe('/color/akaneiro')
+    expect(getByText('#B7282E')).not.toBeNull()
+  })
+
   it.each(['akaneiro', 'karacha-2'])('scrolls to %s', async (hepburn) => {
     await renderAt(`/color/${hepburn}`)
 

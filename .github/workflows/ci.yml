@@ -120,22 +120,67 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: steps.semantic-release.outputs.published == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: site
           path: dist/
 
-  deploy-pages:
-    name: Deploy to GitHub Pages
+  deploy:
+    name: Deploy to Cloudflare
     needs: release
     if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist/
+      - id: deploy
+        run: |
+          pnpm wrangler deploy
+          # Wrangler gives a bare host name: kasane.<subdomain>.workers.dev.
+          host=$(jq -er 'select(.type == "deploy") | .targets[0]' "$WRANGLER_OUTPUT_FILE_PATH")
+          url="https://${host#https://}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+
+  # The former address only sends visitors to the new one, once it is live.
+  redirect-pages:
+    name: Redirect GitHub Pages
+    needs: deploy
+    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i "s|__SITE_URL__|${SITE_URL%/}|g" redirect/index.html
+          cp redirect/index.html redirect/404.html
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
       - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: redirect/
       - uses: actions/deploy-pages@v4
         id: deployment
