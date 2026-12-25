@@ -259,6 +259,8 @@ rt {
   .text {
     overflow: hidden;
     min-width: 0;
+    /* Hiding the overflow would cut the descenders at the line height of the box. */
+    line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
