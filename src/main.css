@@ -22,9 +22,14 @@
   background-color: #f5f1e8;
 }
 
-/* Colour codes. The size evens out with the smaller letters of the main font. */
+/*
+ * Colour codes, in the monospace font of the system: San Francisco Mono or Menlo on Apple,
+ * Cascadia or Consolas on Windows, DejaVu or its own default elsewhere. The size evens out with
+ * the smaller letters of the main font.
+ */
 code {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family:
+    ui-monospace, 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   font-size: 0.92em;
 }
 

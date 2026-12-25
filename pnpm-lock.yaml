@@ -7,9 +7,6 @@ settings:
 importers:
   .:
     dependencies:
-      '@fontsource/ibm-plex-mono':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@fontsource/zen-old-mincho':
         specifier: ^5.3.2
         version: 5.3.2
@@ -1017,12 +1014,6 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
-
-  '@fontsource/ibm-plex-mono@6.0.0':
-    resolution:
-      {
-        integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==,
-      }
 
   '@fontsource/zen-old-mincho@5.3.2':
     resolution:
@@ -8497,8 +8488,6 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.15.0': {}
-
-  '@fontsource/ibm-plex-mono@6.0.0': {}
 
   '@fontsource/zen-old-mincho@5.3.2': {}
 
