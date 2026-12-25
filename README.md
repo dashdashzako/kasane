@@ -62,4 +62,18 @@ pnpm run format
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), checked by
 commitlint on commit and in CI. On `main`, [semantic-release](https://semantic-release.gitbook.io/)
 picks the next version from them: when a release is due, it builds the site, publishes a GitHub
-release with the build attached, and the site is deployed to GitHub Pages.
+release with the build attached, and the site is deployed to Cloudflare.
+
+## Hosting
+
+The site is a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) made of
+static files only, configured in `wrangler.jsonc`. Unknown paths serve `index.html`, so addresses
+such as `/color/akaneiro` work when opened directly.
+
+- Every pull request from this repository gets its own preview; its address is posted as a comment,
+  and the preview is deleted when the pull request is closed (`.github/workflows/preview.yml`).
+- GitHub Pages, the former host, only redirects to the new address (`redirect/index.html`),
+  including old `/#/color/…` links.
+
+Both workflows need two repository secrets: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`
+(created from the "Edit Cloudflare Workers" template).

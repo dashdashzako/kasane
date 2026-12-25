@@ -8,7 +8,6 @@ const srcFile = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.CI ? '/kasane/' : '/',
   // Vue DevTools injects its own UI: keep it out of tests (Storybook drops it in .storybook/main.ts).
   plugins: [
     vueRouter({
