@@ -6,6 +6,7 @@ import type { Layers } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
 import type { LayeringIdea } from '@/data/layering-ideas'
 
+import HistoryButton from '@/components/history-button.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
@@ -59,7 +60,7 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
       @wear="emit('wear', $event)"
     >
       <template #actions>
-        <button type="button" class="pill" :disabled="!canUndo" @click="emit('undo')">Undo</button>
+        <HistoryButton class="undo" kind="undo" :disabled="!canUndo" @click="emit('undo')" />
       </template>
     </LayeringIdeas>
   </section>
@@ -95,5 +96,10 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
 
 .ideas {
   margin-top: 0.375rem;
+}
+
+/* Under the copy icons of the list. */
+.undo {
+  margin-right: -0.4375rem;
 }
 </style>

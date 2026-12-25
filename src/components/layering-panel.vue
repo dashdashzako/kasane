@@ -3,6 +3,7 @@ import type { Layers, Trying } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
 import type { LayeringIdea } from '@/data/layering-ideas'
 
+import HistoryButton from '@/components/history-button.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
@@ -36,8 +37,8 @@ const { dragged } = useLayerDrag()
   <aside class="panel" aria-labelledby="layering-title">
     <div class="heading">
       <h2 id="layering-title">Your layering</h2>
-      <button type="button" class="pill" :disabled="!canUndo" @click="emit('undo')">Undo</button>
-      <button type="button" class="pill" :disabled="!canRedo" @click="emit('redo')">Redo</button>
+      <HistoryButton kind="undo" :disabled="!canUndo" @click="emit('undo')" />
+      <HistoryButton kind="redo" :disabled="!canRedo" @click="emit('redo')" />
     </div>
     <p class="hint">
       {{
@@ -87,7 +88,6 @@ const { dragged } = useLayerDrag()
 .heading {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
 }
 
 h2 {
