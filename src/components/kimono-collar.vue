@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import type { Color } from '@/data/colors'
 
 import { useLayerDrag } from '@/composables/use-layer-drag'
+import { inkFor } from '@/data/color-science'
 
 const {
   decorative = false,
@@ -21,7 +22,7 @@ const {
   height?: number
   /** Outer collar first; an empty layer (`null`) lets the next one show through. */
   layers: readonly (Color | null)[]
-  /** The layer to outline, counted from 0. */
+  /** The layer to mark with a dot, counted from 0. */
   open?: number
   /** Height of each inner collar band. */
   step?: number
@@ -66,6 +67,20 @@ const bands = computed(() =>
   })),
 )
 
+/** A dot at the point of the open band, in the ink that reads best on what shows there. */
+const mark = computed(() => {
+  if (open === undefined) {
+    return null
+  }
+
+  const color = layers.slice(open).find((layer) => layer)
+
+  return {
+    fill: color ? inkFor(color.hex) : '#2b2b2b',
+    y: open === 0 ? (depth + height) / 2 : depth - (open - 0.5) * step,
+  }
+})
+
 const label = computed(() => {
   const filled = layers.flatMap((color) => (color ? [color.kanji] : []))
 
@@ -92,10 +107,7 @@ const label = computed(() => {
       @dragover="allow"
       @drop.prevent="emit('drop', index)"
     />
-    <template v-if="open !== undefined">
-      <polygon class="outline halo" :points="bandOf(open)" />
-      <polygon class="outline" :points="bandOf(open)" />
-    </template>
+    <circle v-if="mark" class="mark" :cx="width / 2" :cy="mark.y" r="3" :fill="mark.fill" />
   </svg>
 </template>
 
@@ -115,17 +127,7 @@ const label = computed(() => {
   }
 }
 
-/* Dark on a light halo, so that the open band stands out from any colour. */
-.outline {
-  fill: none;
-  stroke: #2b2b2b;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
+.mark {
   pointer-events: none;
-}
-
-.halo {
-  stroke: #faf7f0;
-  stroke-width: 6;
 }
 </style>

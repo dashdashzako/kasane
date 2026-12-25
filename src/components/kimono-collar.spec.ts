@@ -49,11 +49,29 @@ describe('<kimono-collar>', () => {
     expect(getByRole('img').getAttribute('aria-label')).toBe('Empty kimono collar')
   })
 
-  it('outlines the open layer', () => {
-    const { container } = render(KimonoCollar, { props: { layers, open: 1 } })
-    const outline = container.querySelector('.outline:not(.halo)')
+  it('marks the open layer with a dot that reads on its colour', async () => {
+    const { container, rerender } = render(KimonoCollar, {
+      props: { depth: 100, height: 120, layers: [...layers, null], open: 0, step: 20 },
+    })
+    const mark = () => {
+      const dot = container.querySelector('.mark')
 
-    expect(outline?.getAttribute('points')).toBe(bandsOf(container)[1]?.getAttribute('points'))
+      return [dot?.getAttribute('cy'), dot?.getAttribute('fill')]
+    }
+
+    expect(mark()).toEqual(['110', '#FFFFFF'])
+
+    await rerender({ open: 2 })
+
+    expect(mark()).toEqual(['70', '#000000'])
+
+    await rerender({ open: 3 })
+
+    expect(mark()).toEqual(['50', '#2b2b2b'])
+
+    await rerender({ open: undefined })
+
+    expect(container.querySelector('.mark')).toBeNull()
   })
 
   it('opens the clicked band and takes drops', async () => {

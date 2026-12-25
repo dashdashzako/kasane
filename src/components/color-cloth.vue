@@ -121,7 +121,8 @@ a {
 
 /*
  * Desktop: one row per family. Nothing moves under the pointer: the hovered or selected
- * stripe is only outlined, and its name shows in the header. A dot marks the ones worn.
+ * stripe is only outlined, and its name shows in the header. A dot marks the ones
+ * worn, which need no outline once picked.
  */
 .vertical {
   display: grid;
@@ -160,7 +161,7 @@ a {
   }
 
   li:hover a,
-  .selected a {
+  .selected:not(.worn) a {
     box-shadow: inset 0 0 0 2px var(--ink);
   }
 
@@ -209,7 +210,7 @@ a {
     font-size: 0.8125rem;
   }
 
-  .selected a {
+  .selected:not(.worn) a {
     box-shadow: inset 0 0 0 2px var(--ink);
   }
 }

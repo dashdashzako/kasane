@@ -162,10 +162,17 @@ ul {
   text-align: left;
   cursor: pointer;
 
-  &[aria-pressed='true'] .collar {
-    box-shadow:
-      0 0 0 2px #faf7f0,
-      0 0 0 4px #2b2b2b;
+  /* The same dot as on the cloth: this idea is the one worn. */
+  &[aria-pressed='true'] .label::after {
+    content: '';
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-left: 0.375rem;
+
+    vertical-align: middle;
+    border-radius: 50%;
+    background-color: currentColor;
   }
 }
 

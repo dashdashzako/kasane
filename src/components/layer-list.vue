@@ -4,7 +4,7 @@ import type { Layers, Trying } from '@/composables/use-layers'
 import HexCode from '@/components/hex-code.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
-import { romajiOf } from '@/data/color-science'
+import { inkFor, romajiOf } from '@/data/color-science'
 
 const {
   compact = false,
@@ -60,7 +60,11 @@ const noteOf = (index: number) => {
         <svg v-if="!compact" class="grip" viewBox="0 0 12 20" aria-hidden="true">
           <path d="M3 4h.01M9 4h.01M3 10h.01M9 10h.01M3 16h.01M9 16h.01" />
         </svg>
-        <span class="swatch" :class="{ empty: !color }" :style="{ backgroundColor: color?.hex }" />
+        <span
+          class="swatch"
+          :class="{ empty: !color }"
+          :style="{ backgroundColor: color?.hex, color: color ? inkFor(color.hex) : undefined }"
+        />
         <span class="names">
           <span v-if="color" class="kanji">{{ color.kanji }}</span>
           <span v-else class="muted">Empty</span>
@@ -116,7 +120,7 @@ li {
 
   &.open {
     background-color: #efe9dc;
-    box-shadow: inset 0 0 0 1.5px #2b2b2b;
+    box-shadow: none;
   }
 }
 
@@ -138,6 +142,10 @@ li {
   cursor: pointer;
 }
 
+.layer:focus-visible {
+  outline-offset: -2px;
+}
+
 .compact .layer {
   gap: 0.5rem;
   min-height: 2.75rem;
@@ -157,7 +165,9 @@ li {
 }
 
 .swatch {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 2.25rem;
   height: 2.25rem;
 
@@ -169,6 +179,16 @@ li {
     outline: 1px dashed #8a8478;
     outline-offset: -1px;
   }
+}
+
+/* The same dot as on the collar: this layer is the open one. */
+.open .swatch::after {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+
+  border-radius: 50%;
+  background-color: currentColor;
 }
 
 .compact .swatch {
