@@ -28,13 +28,13 @@ describe('useLayers', () => {
     expect(shown.value.open).toBe(2)
   })
 
-  it('trades places when the colour is already worn', () => {
+  it('moves a colour already worn, and shifts the others', () => {
     const { layers, place, select } = useLayers()
 
     select(3)
     place(color('kokiiro'))
 
-    expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", 'kokiiro'])
+    expect(slugs(layers.value)).toEqual(['kurenai', "choushun'iro", 'sekichikuiro', 'kokiiro'])
   })
 
   it('tries a colour on without keeping it', () => {
@@ -98,7 +98,7 @@ describe('useLayers', () => {
     expect(shown.value.trying).toBeNull()
   })
 
-  it('drops a colour on any layer, and swaps two layers', () => {
+  it('drops a colour on any layer, and moves a layer by shifting the ones in between', () => {
     const { drop, layers, shown } = useLayers()
 
     drop({ color: color('aiiro'), kind: 'colour' }, 3)
@@ -107,12 +107,20 @@ describe('useLayers', () => {
 
     drop({ index: 3, kind: 'layer' }, 0)
 
-    expect(slugs(layers.value)).toEqual(['aiiro', 'kurenai', "choushun'iro", 'kokiiro'])
+    expect(slugs(layers.value)).toEqual(['aiiro', 'kokiiro', 'kurenai', "choushun'iro"])
     expect(shown.value.open).toBe(0)
+
+    drop({ index: 0, kind: 'layer' }, 2)
+
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'kurenai', 'aiiro', "choushun'iro"])
+
+    drop({ index: 1, kind: 'layer' }, 1)
+
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'kurenai', 'aiiro', "choushun'iro"])
 
     drop(null, 2)
 
-    expect(shown.value.open).toBe(0)
+    expect(shown.value.open).toBe(1)
   })
 
   it('undoes and redoes changes, but not clicks that change nothing', () => {
@@ -153,12 +161,12 @@ describe('useLayers', () => {
     expect(shown.value.open).toBe(1)
   })
 
-  it('lets a colour fill an empty layer from another one', () => {
+  it('fills an empty layer from another one without shifting the rest', () => {
     const { layers, place, remove } = useLayers()
 
     remove(0)
-    place(color('kurenai'))
+    place(color('sekichikuiro'))
 
-    expect(slugs(layers.value)).toEqual(['kurenai', null, "choushun'iro", 'sekichikuiro'])
+    expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", null])
   })
 })

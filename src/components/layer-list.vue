@@ -29,7 +29,7 @@ const emit = defineEmits<{
 
 const { allow, dragged, end, over, start } = useLayerDrag()
 
-/** The row a dragged layer comes from, until it is held over a layer: rows then show the swap. */
+/** The row a dragged layer comes from, until it is held over a layer: rows then show the result. */
 const isLifted = (index: number) =>
   dragged.value?.kind === 'layer' && dragged.value.index === index && over.value === null
 

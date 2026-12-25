@@ -78,18 +78,31 @@ export const useLayers = () => {
     }
   }
 
-  /** A colour already worn elsewhere trades places, so that no layer empties by surprise. */
-  const withColor = (color: Color, index: number) => {
+  /**
+   * Moves a layer to another place, and shifts the ones in between to make room. An empty
+   * place has room already, so only the moved layer leaves its own.
+   */
+  const moved = (from: number, to: number) => {
     const next = [...layers.value]
-    const from = next.findIndex((layer) => layer?.hepburn === color.hepburn)
+    const [layer = null] = next.splice(from, 1, null)
 
-    if (from >= 0) {
-      next[from] = next[index] ?? null
+    if (next[to]) {
+      next.splice(from, 1)
+      next.splice(to, 0, layer)
+    } else {
+      next[to] = layer
     }
 
-    next[index] = color
-
     return next
+  }
+
+  /** A colour already worn moves from its layer; a new one replaces the colour there. */
+  const withColor = (color: Color, index: number) => {
+    const from = layers.value.findIndex((layer) => layer?.hepburn === color.hepburn)
+
+    return from < 0
+      ? layers.value.map((layer, place) => (place === index ? color : layer))
+      : moved(from, index)
   }
 
   const stepOf = (idea: number): Step => {
@@ -99,19 +112,10 @@ export const useLayers = () => {
     return { layers: next, open: next.findIndex((color) => color === start.value) }
   }
 
-  /** Dropping a layer on another one swaps them. */
-  const stepOfDrop = (item: Dragged, index: number): Step => {
-    if (item.kind === 'colour') {
-      return { layers: withColor(item.color, index), open: index }
-    }
-
-    const next = [...layers.value]
-
-    next[index] = layers.value[item.index] ?? null
-    next[item.index] = layers.value[index] ?? null
-
-    return { layers: next, open: index }
-  }
+  const stepOfDrop = (item: Dragged, index: number): Step => ({
+    layers: item.kind === 'colour' ? withColor(item.color, index) : moved(item.index, index),
+    open: index,
+  })
 
   /** What the collar shows: the layers, or what is being tried on. */
   const shown = computed<Step & { trying: Trying }>(() => {
