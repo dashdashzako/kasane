@@ -31,7 +31,7 @@ describe('page', () => {
   it('shows the colour of the address', async () => {
     const { getByRole, getByText } = await renderAt('/color/akaneiro')
 
-    expect(getByText('Akaneiro · #B7282E')).not.toBeNull()
+    expect(getByText('#B7282E')).not.toBeNull()
     expect(getByText('あかねいろ').tagName).toBe('RT')
     expect(getByRole('link', { name: '茜色 あかねいろ' }).getAttribute('aria-current')).toBe('true')
   })
@@ -39,7 +39,7 @@ describe('page', () => {
   it('falls back to white for an unknown colour', async () => {
     const { getByText } = await renderAt('/color/unknown')
 
-    expect(getByText('Shiro · #FFFFFF')).not.toBeNull()
+    expect(getByText('#FFFFFF')).not.toBeNull()
   })
 
   it.each(['akaneiro', 'karacha-2'])('scrolls to %s', async (hepburn) => {

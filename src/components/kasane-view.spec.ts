@@ -25,6 +25,8 @@ const linkTo = (hepburn: string) => document.getElementById(hepburn) as HTMLElem
 const collarOf = (panel: ReturnType<typeof renderView>['panel']) =>
   panel.getByRole('img').getAttribute('aria-label')
 
+const hintOf = (container: Element) => container.querySelector('.hint')?.textContent
+
 describe('<kasane-view>', () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn()
@@ -40,25 +42,25 @@ describe('<kasane-view>', () => {
   })
 
   it('names the colour under the pointer in the header', async () => {
-    const { getByText } = renderView()
+    const { container } = renderView()
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(getByText(/Aiiro · #165E83/)).not.toBeNull()
+    expect(hintOf(container)).toContain('Aiiro · #165E83')
   })
 
   it('names the colour of the address until another one is hovered', async () => {
-    const { container, getByText } = renderView({ selected: color('akaneiro') })
+    const { container } = renderView({ selected: color('akaneiro') })
 
-    expect(getByText(/Akaneiro · #B7282E/)).not.toBeNull()
+    expect(hintOf(container)).toContain('Akaneiro · #B7282E')
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(getByText(/Aiiro · #165E83/)).not.toBeNull()
+    expect(hintOf(container)).toContain('Aiiro · #165E83')
 
     await fireEvent.pointerLeave(container.querySelector('.cloth .cloth') as Element)
 
-    expect(getByText(/Akaneiro · #B7282E/)).not.toBeNull()
+    expect(hintOf(container)).toContain('Akaneiro · #B7282E')
   })
 
   it('leaves the layers alone when a colour is opened from its address', () => {

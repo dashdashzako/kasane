@@ -12,7 +12,11 @@ afterEach(async ({ task }) => {
   }
 
   // Unicode-range faces only load once layout needs their glyphs: ask for them explicitly.
-  await document.fonts.load('1em "Zen Old Mincho"', document.body.innerText)
+  await Promise.all(
+    ['1em "Zen Old Mincho"', '1em "IBM Plex Mono"'].map((font) =>
+      document.fonts.load(font, document.body.innerText),
+    ),
+  )
   await document.fonts.ready
   // oxlint-disable-next-line vitest/no-standalone-expect -- afterEach runs inside each story test
   await expect.element(page.elementLocator(document.body)).toMatchScreenshot()

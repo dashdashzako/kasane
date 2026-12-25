@@ -31,7 +31,7 @@ export const Default: Story = {
 export const LightColor: Story = {
   loaders: at('/color/sakurairo'),
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Sakurairo · #FEF4F4')).toBeVisible()
+    await expect(canvas.getByText('#FEF4F4')).toBeVisible()
   },
 }
 
@@ -42,6 +42,6 @@ export const DarkColor: Story = {
 export const UnknownColor: Story = {
   loaders: at('/color/unknown'),
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Shiro · #FFFFFF')).toBeVisible()
+    await expect(canvas.getByText('#FFFFFF')).toBeVisible()
   },
 }

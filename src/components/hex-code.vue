@@ -14,7 +14,7 @@ const { copy, isSupported } = useClipboard({ source: hexCode })
     @click="copy(hexCode)"
     :aria-label="`Copy ${hexCode} value to clipboard`"
   >
-    <span>{{ hexCode }}</span>
+    <code>{{ hexCode }}</code>
     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
       <path
         fill="currentColor"
@@ -25,7 +25,7 @@ const { copy, isSupported } = useClipboard({ source: hexCode })
     </svg>
   </button>
   <template v-else>
-    {{ hexCode }}
+    <code>{{ hexCode }}</code>
   </template>
 </template>
 

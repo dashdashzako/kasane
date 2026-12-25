@@ -122,7 +122,9 @@ watchEffect(
               ><rp>)</rp></ruby
             >
           </span>
-          <span class="text">{{ romajiOf(named) }} · {{ named.hex }}</span>
+          <span class="text"
+            >{{ romajiOf(named) }} · <code>{{ named.hex }}</code></span
+          >
         </template>
         <span v-else class="text"
           >Hover the cloth to try a colour on the open layer, click to keep it</span
@@ -245,7 +247,6 @@ h1 rt {
 
   font-size: 0.8125rem;
   color: #5b5750;
-  font-variant-numeric: tabular-nums;
 
   .swatch {
     flex: none;
