@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, within } from '@testing-library/vue'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -12,6 +12,9 @@ const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
 
 const renderView = (props: InstanceType<typeof KasaneView>['$props'] = {}) =>
   render(KasaneView, { props, global: { plugins: [router] } })
+
+const collarOf = (getByRole: ReturnType<typeof renderView>['getByRole']) =>
+  getByRole('img').getAttribute('aria-label')
 
 describe('<kasane-view>', () => {
   beforeEach(() => {
@@ -37,23 +40,90 @@ describe('<kasane-view>', () => {
     expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
   })
 
-  it('puts the selected colour in the layer picked in the panel', async () => {
-    const { getByRole } = renderView({ selected: color('aiiro') })
+  it('names the colour of the address until another one is hovered', async () => {
+    const { container, getByRole, getByText } = renderView({ selected: color('akaneiro') })
 
-    await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
-    await fireEvent.click(getByRole('button', { name: 'Put in layer 3' }))
+    expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
 
-    expect(getByRole('img').getAttribute('aria-label')).toBe(
-      'Kimono collar layering 濃色, 紅, 藍色, 石竹色',
+    await fireEvent.pointerEnter(
+      getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
     )
+
+    expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
+
+    await fireEvent.pointerLeave(container.querySelector('.cloth .cloth') as Element)
+
+    expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
   })
 
-  it('stacks bands above a bottom sheet on phones, filtered by family', async () => {
+  it('leaves the layers alone when a colour is opened from its address', () => {
+    const { getByRole } = renderView({ selected: color('aiiro') })
+
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+  })
+
+  it('tries the hovered colour on the open layer, and keeps it on click', async () => {
+    const { container, getByRole } = renderView()
+    const link = getByRole('link', { name: '藍色 あいいろ' })
+    const cloth = container.querySelector('.cloth .cloth') as Element
+
+    await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
+    await fireEvent.pointerEnter(link.parentElement as Element)
+
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
+
+    await fireEvent.pointerLeave(cloth)
+
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+
+    await fireEvent.click(link)
+
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
+  })
+
+  it('tries an idea on, wears it, then undoes and redoes it', async () => {
+    const { getByRole } = renderView()
+    const idea = getByRole('button', { name: /^Usuyou/ })
+    const before = collarOf(getByRole)
+
+    await fireEvent.pointerEnter(idea)
+    const tried = collarOf(getByRole)
+
+    expect(tried).toMatch(/layering 紅, .+, 白$/)
+
+    await fireEvent.pointerLeave(idea)
+
+    expect(collarOf(getByRole)).toBe(before)
+
+    await fireEvent.click(idea)
+
+    expect(collarOf(getByRole)).toBe(tried)
+
+    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+
+    expect(collarOf(getByRole)).toBe(before)
+
+    await fireEvent.click(getByRole('button', { name: 'Redo' }))
+
+    expect(collarOf(getByRole)).toBe(tried)
+  })
+
+  it('drops a colour of the cloth on any layer', async () => {
+    const { getAllByRole, getByRole } = renderView()
+
+    await fireEvent.dragStart(getByRole('link', { name: '藍色 あいいろ' }))
+    await fireEvent.drop(within(getByRole('complementary')).getAllByRole('listitem')[3] as Element)
+
+    expect(getAllByRole('complementary')).toHaveLength(1)
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
+  })
+
+  it('stacks bands above the layers on phones, filtered by family', async () => {
     mockMatchMedia({ narrow: true })
 
     const { getAllByRole, getByRole } = renderView()
 
-    expect(getByRole('button', { name: 'Show layer details' })).not.toBeNull()
+    expect(getByRole('region', { name: 'Your layering' })).not.toBeNull()
 
     await fireEvent.click(getByRole('button', { name: 'Blues' }))
 
@@ -68,31 +138,29 @@ describe('<kasane-view>', () => {
     mockMatchMedia({ narrow: true })
 
     expect(
-      renderView({ layout: 'desktop' }).queryByRole('button', { name: 'Show layer details' }),
+      renderView({ layout: 'desktop' }).queryByRole('group', { name: 'Colour families' }),
     ).toBeNull()
   })
 
-  it('fills, harmonises, empties and clears layers from the sheet', async () => {
-    const { getByRole } = renderView({ layout: 'phone', selected: color('aiiro') })
-    const collar = () => getByRole('img').getAttribute('aria-label')
+  it('puts the tapped colour in the open layer on phones, without trying it first', async () => {
+    const { getByRole } = renderView({ layout: 'phone' })
+    const link = getByRole('link', { name: /^藍色/ })
 
-    await fireEvent.click(getByRole('button', { name: /^Layer 2/ }))
-    await fireEvent.click(getByRole('button', { name: 'Put in layer 2' }))
-    await fireEvent.click(getByRole('button', { name: 'Harmonise around layer 2' }))
+    await fireEvent.click(getByRole('button', { name: /^Layer 1/ }))
+    await fireEvent.pointerEnter(link.parentElement as Element)
 
-    expect(collar()).toBe('Kimono collar layering 褐返, 藍色, 舛花色, 天色')
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
 
-    await fireEvent.click(getByRole('button', { name: 'Show layer details' }))
-    await fireEvent.click(getByRole('button', { name: 'Empty layer 4' }))
+    await fireEvent.click(link)
 
-    expect(collar()).toBe('Kimono collar layering 褐返, 藍色, 舛花色')
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 藍色, 紅, 長春色, 石竹色')
 
-    await fireEvent.click(getByRole('button', { name: 'Clear' }))
+    await fireEvent.click(getByRole('button', { name: 'Undo' }))
 
-    expect(collar()).toBe('Empty kimono collar')
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
   })
 
-  it('jumps to the selected colour on first load and animates later moves', async () => {
+  it('jumps to the selected colour on first load and moves as little as possible later', async () => {
     mockMatchMedia({ reducedMotion: false })
 
     const { rerender } = renderView({ selected: color('akaneiro') })
@@ -107,7 +175,7 @@ describe('<kasane-view>', () => {
     ])
     expect(scrollIntoView.mock.calls).toEqual([
       [{ behavior: 'auto', block: 'center' }],
-      [{ behavior: 'smooth', block: 'center' }],
+      [{ behavior: 'smooth', block: 'nearest' }],
     ])
   })
 

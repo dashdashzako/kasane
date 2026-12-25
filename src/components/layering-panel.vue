@@ -1,170 +1,109 @@
 <script setup lang="ts">
+import type { Layers, Trying } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
+import type { LayeringIdea } from '@/data/layering-ideas'
 
-import HarmonyNote from '@/components/harmony-note.vue'
-import HexCode from '@/components/hex-code.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
-import { romajiOf } from '@/data/color-science'
+import LayeringIdeas from '@/components/layering-ideas.vue'
 
-const { active, anchor, layers, selected } = defineProps<{
-  /** The layer that colours go into, counted from 0. */
-  active: number
-  anchor?: Color
-  layers: readonly (Color | null)[]
-  selected?: Color
+defineProps<{
+  canRedo: boolean
+  canUndo: boolean
+  ideas: readonly LayeringIdea[]
+  layers: Layers
+  /** The layers to draw: the ones worn, or what is being tried on. */
+  shown: { layers: Layers; open: number; trying: Trying }
+  start: Color | null
 }>()
 
 const emit = defineEmits<{
-  clear: []
-  harmonise: []
-  place: [color: Color]
+  drop: [index: number]
+  look: [idea: null | number]
+  more: []
+  redo: []
   remove: [index: number]
   select: [index: number]
+  undo: []
+  wear: [idea: number]
 }>()
 </script>
 
 <template>
   <aside class="panel" aria-labelledby="layering-title">
-    <section v-if="selected" class="selected" aria-label="Selected colour">
-      <span class="swatch" :style="{ backgroundColor: selected.hex }" />
-      <div class="names">
-        <h2>{{ selected.kanji }}</h2>
-        <p>{{ selected.reading }} · {{ romajiOf(selected) }}</p>
-        <HexCode :key="selected.hepburn" class="hex" :hex-code="selected.hex" />
-      </div>
-      <button type="button" class="pill" @click="emit('place', selected)">
-        Put in layer {{ active + 1 }}
-      </button>
-    </section>
+    <div class="heading">
+      <h2 id="layering-title">Your layering</h2>
+      <button type="button" class="pill" :disabled="!canUndo" @click="emit('undo')">Undo</button>
+      <button type="button" class="pill" :disabled="!canRedo" @click="emit('redo')">Redo</button>
+    </div>
+    <p class="hint">Open a layer, then try colours from the cloth.</p>
 
-    <p class="eyebrow">Kasane no irome · 襲の色目</p>
-    <h2 id="layering-title" class="title">Your layering</h2>
-    <p class="muted">Layer 1 is the outer collar. Pick a layer, then put a colour in it.</p>
-
-    <KimonoCollar class="collar" :layers="layers" />
+    <KimonoCollar
+      class="collar"
+      :layers="shown.layers"
+      :open="shown.open"
+      @drop="emit('drop', $event)"
+      @select="emit('select', $event)"
+    />
     <LayerList
       class="list"
-      :active="active"
-      :anchor="anchor"
-      :layers="layers"
+      :layers="shown.layers"
+      :open="shown.open"
+      :trying="shown.trying"
+      @drop="emit('drop', $event)"
       @remove="emit('remove', $event)"
       @select="emit('select', $event)"
     />
-
-    <HarmonyNote class="muted note" :active="active" :layers="layers" />
-    <div class="actions">
-      <button type="button" class="pill" :disabled="!layers[active]" @click="emit('harmonise')">
-        Harmonise around layer {{ active + 1 }}
-      </button>
-      <button
-        type="button"
-        class="pill"
-        :disabled="layers.every((color) => !color)"
-        @click="emit('clear')"
-      >
-        Clear
-      </button>
-    </div>
+    <LayeringIdeas
+      class="ideas"
+      :ideas="ideas"
+      :layers="layers"
+      :start="start"
+      @look="emit('look', $event)"
+      @more="emit('more')"
+      @wear="emit('wear', $event)"
+    />
   </aside>
 </template>
 
 <style scoped>
 .panel {
-  display: flex;
-  flex-direction: column;
-
-  padding: 1.5rem 1.75rem;
+  padding: 1.25rem 1.75rem;
   border-left: 1px solid #d8d1c2;
   background-color: #faf7f0;
 
   overflow-y: auto;
 }
 
-.selected {
-  --color: v-bind('selected?.hex');
-
+.heading {
   display: flex;
   align-items: center;
-  gap: 1rem;
-
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid #d8d1c2;
-
-  h2 {
-    margin: 0;
-    font-size: 1.75rem;
-    font-weight: 400;
-    line-height: 1.2;
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: #5b5750;
-  }
-
-  /* The copy button starts flush with the names above it, and clears their last line. */
-  .hex {
-    margin: 0.25rem 0 0;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.875rem;
-  }
+  gap: 0.375rem;
 }
 
-.swatch {
-  flex: 0 0 auto;
-  width: 4rem;
-  height: 4rem;
-
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
-}
-
-.names {
+h2 {
   flex: 1;
-  min-width: 0;
-}
-
-.eyebrow {
   margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #5b5750;
-}
-
-.title {
-  margin: 0.25rem 0 0;
   font-size: 1.625rem;
   font-weight: 400;
 }
 
-.muted {
-  margin: 0.375rem 0 0;
+.hint {
+  margin: 0.125rem 0 0.75rem;
   font-size: 0.8125rem;
   color: #5b5750;
 }
 
 .collar {
-  flex: 0 0 auto;
-  height: 12rem;
-  margin: 1rem 0 0.5rem;
+  width: 100%;
+  cursor: pointer;
 }
 
 .list {
-  flex: 1;
+  margin-top: 0.625rem;
 }
 
-.note {
-  margin-top: 1rem;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  padding-top: 0.75rem;
+.ideas {
+  margin-top: 0.5rem;
 }
 </style>

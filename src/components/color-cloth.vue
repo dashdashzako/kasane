@@ -3,21 +3,21 @@ import { computed } from 'vue'
 
 import type { Color } from '@/data/colors'
 
-import HexCode from '@/components/hex-code.vue'
-import { families, inkFor, romajiOf, traitsOf } from '@/data/color-science'
+import { useLayerDrag } from '@/composables/use-layer-drag'
+import { families, inkFor, traitsOf } from '@/data/color-science'
 
 const {
   colors,
-  layer = 1,
   orientation = 'vertical',
   selected,
+  worn = [],
 } = defineProps<{
   colors: readonly Color[]
-  /** The layer, counted from 1, that “Put in layer” fills. */
-  layer?: number
   /** One row of stripes per family, or horizontal bands stacked (on phones). */
   orientation?: 'horizontal' | 'vertical'
   selected?: string
+  /** The slugs of the colours in the layers. */
+  worn?: readonly string[]
 }>()
 
 const emit = defineEmits<{
@@ -25,6 +25,18 @@ const emit = defineEmits<{
   /** The colour under the pointer or keyboard focus, `null` once it leaves. */
   preview: [color: Color | null]
 }>()
+
+const { end, start } = useLayerDrag()
+
+/** Colours are links, so a click that opens a tab or a window does only that. */
+const onClick = (event: MouseEvent, color: Color) => {
+  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    emit('place', color)
+  }
+}
+
+const labelOf = ({ hepburn, kanji, reading }: Color) =>
+  `${kanji} ${reading}${worn.includes(hepburn) ? ', worn' : ''}`
 
 const rows = computed(() =>
   orientation === 'horizontal'
@@ -52,7 +64,7 @@ const rows = computed(() =>
         <li
           v-for="color in row.colors"
           :key="color.hepburn"
-          :class="{ selected: color.hepburn === selected }"
+          :class="{ selected: color.hepburn === selected, worn: worn.includes(color.hepburn) }"
           :style="{ '--color': color.hex, '--ink': inkFor(color.hex) }"
           @focusin="emit('preview', color)"
           @focusout="emit('preview', null)"
@@ -61,21 +73,18 @@ const rows = computed(() =>
           <router-link
             :id="color.hepburn"
             :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
-            :aria-label="orientation === 'vertical' ? `${color.kanji} ${color.reading}` : undefined"
+            :aria-label="orientation === 'vertical' ? labelOf(color) : undefined"
             :aria-current="color.hepburn === selected ? 'true' : undefined"
+            @click="onClick($event, color)"
+            @dragend="end"
+            @dragstart="start($event, { color, kind: 'colour' })"
           >
             <template v-if="orientation === 'horizontal'">
               <span class="kanji">{{ color.kanji }}</span>
               <span class="reading">{{ color.reading }}</span>
+              <span v-if="worn.includes(color.hepburn)" class="note">worn</span>
             </template>
           </router-link>
-          <div v-if="orientation === 'horizontal' && color.hepburn === selected" class="details">
-            <span class="romaji">{{ romajiOf(color) }}</span>
-            <HexCode :key="color.hepburn" class="hex" :hex-code="color.hex" />
-            <button type="button" class="add" @click="emit('place', color)">
-              Put in layer {{ layer }}
-            </button>
-          </div>
         </li>
       </ol>
     </div>
@@ -112,7 +121,7 @@ a {
 
 /*
  * Desktop: one row per family. Nothing moves under the pointer: the hovered or selected
- * stripe is only outlined, and its name shows in the header.
+ * stripe is only outlined, and its name shows in the header. A dot marks the ones worn.
  */
 .vertical {
   display: grid;
@@ -155,7 +164,7 @@ a {
     box-shadow: inset 0 0 0 2px var(--ink);
   }
 
-  .selected::after {
+  .worn::after {
     content: '';
     position: absolute;
     bottom: 0.5rem;
@@ -171,7 +180,7 @@ a {
   }
 }
 
-/* Phones: bands stacked like folded cloth, tall enough to tap, the selected one opens up. */
+/* Phones: bands stacked like folded cloth, tall enough to tap. */
 .horizontal {
   ol {
     flex-direction: column;
@@ -195,47 +204,13 @@ a {
     font-size: 0.8125rem;
   }
 
-  .selected .kanji {
-    font-size: 1.75rem;
-    line-height: 1.2;
-  }
-}
-
-.details {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-
-  padding: 0 1rem 0.875rem;
-
-  .romaji {
+  .note {
+    margin-left: auto;
     font-size: 0.8125rem;
   }
 
-  /* The copy button starts flush with the names above it. */
-  .hex {
-    margin: 0;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.8125rem;
-  }
-}
-
-.add {
-  min-height: 2.75rem;
-  margin-left: auto;
-  padding: 0 1rem;
-
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background-color: oklch(from var(--ink) l c h / 15%);
+  .selected a {
+    box-shadow: inset 0 0 0 2px var(--ink);
   }
 }
 </style>

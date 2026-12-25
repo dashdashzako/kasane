@@ -3,63 +3,129 @@ import { computed } from 'vue'
 
 import type { Color } from '@/data/colors'
 
+import { useLayerDrag } from '@/composables/use-layer-drag'
+
 const {
-  depth = 190,
+  decorative = false,
+  depth = 156,
+  height = 180,
   layers,
-  step = 30,
+  open,
+  step = 36,
+  width = 360,
 } = defineProps<{
-  /** How far down the V of the outer collar goes, in pixels. */
+  /** Hides the drawing from assistive technologies, when text beside it says the same. */
+  decorative?: boolean
+  /** How far down the V of the outer collar goes. */
   depth?: number
+  height?: number
   /** Outer collar first; an empty layer (`null`) lets the next one show through. */
   layers: readonly (Color | null)[]
-  /** Width of each inner collar band, in pixels. */
+  /** The layer to outline, counted from 0. */
+  open?: number
+  /** Height of each inner collar band. */
   step?: number
+  width?: number
 }>()
 
-const filled = computed(() => layers.flatMap((color, index) => (color ? [{ color, index }] : [])))
+const emit = defineEmits<{ drop: [index: number]; select: [index: number] }>()
 
-const label = computed(() =>
-  filled.value.length
-    ? `Kimono collar layering ${filled.value.map(({ color }) => color.kanji).join(', ')}`
-    : 'Empty kimono collar',
+const { allow } = useLayerDrag()
+
+/** Each inner layer is the same V, shifted up: only a band of it shows inside the outer one. */
+const bandOf = (index: number) => {
+  const middle = width / 2
+  const tip = (layer: number) => depth - layer * step
+  const half = (layer: number) => (tip(layer) / depth) * middle
+
+  const points =
+    index === 0
+      ? [
+          [0, 0],
+          [middle, tip(0)],
+          [width, 0],
+          [width, height],
+          [0, height],
+        ]
+      : [
+          [middle - half(index - 1), 0],
+          [middle, tip(index - 1)],
+          [middle + half(index - 1), 0],
+          [middle + half(index), 0],
+          [middle, tip(index)],
+          [middle - half(index), 0],
+        ]
+
+  return points.map((point) => point.join(',')).join(' ')
+}
+
+const bands = computed(() =>
+  layers.map((_, index) => ({
+    fill: layers.slice(index).find((color) => color)?.hex ?? 'transparent',
+    points: bandOf(index),
+  })),
 )
+
+const label = computed(() => {
+  const filled = layers.flatMap((color) => (color ? [color.kanji] : []))
+
+  return filled.length ? `Kimono collar layering ${filled.join(', ')}` : 'Empty kimono collar'
+})
 </script>
 
 <template>
-  <div class="collar" role="img" :aria-label="label" :style="{ '--depth': `${depth}px` }">
-    <div
-      v-for="{ color, index } in filled"
+  <!-- The bands only answer the pointer: the layer list does the same from the keyboard. -->
+  <svg
+    class="collar"
+    :viewBox="`0 0 ${width} ${height}`"
+    :role="decorative ? undefined : 'img'"
+    :aria-hidden="decorative || undefined"
+    :aria-label="decorative ? undefined : label"
+  >
+    <polygon
+      v-for="(band, index) in bands"
       :key="index"
-      class="layer"
-      :style="{
-        backgroundColor: color.hex,
-        transform: `translateY(${-index * step}px)`,
-        zIndex: layers.length - index,
-      }"
+      class="band"
+      :points="band.points"
+      :fill="band.fill"
+      @click="emit('select', index)"
+      @dragover="allow"
+      @drop.prevent="emit('drop', index)"
     />
-  </div>
+    <template v-if="open !== undefined">
+      <polygon class="outline halo" :points="bandOf(open)" />
+      <polygon class="outline" :points="bandOf(open)" />
+    </template>
+  </svg>
 </template>
 
 <style scoped>
 .collar {
-  position: relative;
-  overflow: hidden;
+  display: block;
 
   border-radius: 0.375rem;
   background-color: #efe9dc;
 }
 
-/* Each inner layer is the same garment shifted up: its edges show as bands inside the V. */
-.layer {
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--depth)) 0;
-
-  clip-path: polygon(0 0, 50% var(--depth), 100% 0, 100% 100%, 0 100%);
+.band {
+  pointer-events: all;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background-color 0.6s ease,
-      transform 0.4s ease;
+    transition: fill 0.2s ease;
   }
+}
+
+/* Dark on a light halo, so that the open band stands out from any colour. */
+.outline {
+  fill: none;
+  stroke: #2b2b2b;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.halo {
+  stroke: #faf7f0;
+  stroke-width: 6;
 }
 </style>

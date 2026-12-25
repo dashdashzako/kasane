@@ -1,51 +1,81 @@
 <script setup lang="ts">
-import type { Color } from '@/data/colors'
+import type { Layers, Trying } from '@/composables/use-layers'
 
+import HexCode from '@/components/hex-code.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
+import { useLayerDrag } from '@/composables/use-layer-drag'
 import { romajiOf } from '@/data/color-science'
 
 const {
-  active,
-  anchor,
   compact = false,
   layers,
+  open,
+  trying = null,
 } = defineProps<{
-  /** The layer that colours go into, counted from 0. */
-  active?: number
-  anchor?: Color
-  /** One line per layer, without readings nor remove buttons. */
+  /** Smaller rows without romaji, dragging nor remove buttons, for phones. */
   compact?: boolean
   /** Outer collar first; `null` for an empty layer. */
-  layers: readonly (Color | null)[]
+  layers: Layers
+  /** The layer that colours go into, counted from 0. */
+  open: number
+  trying?: Trying
 }>()
 
-const emit = defineEmits<{ remove: [index: number]; select: [index: number] }>()
+const emit = defineEmits<{
+  drop: [index: number]
+  remove: [index: number]
+  select: [index: number]
+}>()
+
+const { allow, end, start } = useLayerDrag()
+
+const noteOf = (index: number) => {
+  if (trying === 'idea' || (trying === 'colour' && index === open)) {
+    return 'trying'
+  }
+
+  return index === 0 ? 'outside' : index === layers.length - 1 ? 'inside' : null
+}
 </script>
 
 <template>
   <ol class="layers" :class="{ compact }">
-    <li v-for="(color, index) in layers" :key="index" :class="{ active: index === active }">
+    <li
+      v-for="(color, index) in layers"
+      :key="index"
+      :class="{ open: index === open }"
+      :draggable="!compact"
+      @dragend="end"
+      @dragover="allow"
+      @dragstart="start($event, { index, kind: 'layer' })"
+      @drop.prevent="emit('drop', index)"
+    >
       <button
         type="button"
         class="layer"
-        :aria-pressed="index === active"
+        :aria-pressed="index === open"
         @click="emit('select', index)"
       >
-        <span class="index">
-          <VisuallyHidden>{{ `Layer ${index + 1}, ` }}</VisuallyHidden>
-          <span aria-hidden="true">{{ index + 1 }}</span>
-        </span>
+        <VisuallyHidden>{{ `Layer ${index + 1}, ` }}</VisuallyHidden>
+        <svg v-if="!compact" class="grip" viewBox="0 0 12 20" aria-hidden="true">
+          <path d="M3 4h.01M9 4h.01M3 10h.01M9 10h.01M3 16h.01M9 16h.01" />
+        </svg>
         <span class="swatch" :class="{ empty: !color }" :style="{ backgroundColor: color?.hex }" />
-        <span v-if="color" class="names">
-          <span class="kanji">{{ color.kanji }}</span>
-          <span class="muted">
-            <template v-if="!compact">{{ color.reading }} · {{ romajiOf(color) }} · </template>
-            <span class="hex">{{ color.hex }}</span>
-            <template v-if="color.hepburn === anchor?.hepburn"> · anchor</template>
+        <span class="names">
+          <span v-if="color" class="kanji">{{ color.kanji }}</span>
+          <span v-else class="muted">Empty</span>
+          <span v-if="!compact" class="muted">
+            {{ [color && romajiOf(color), noteOf(index)].filter(Boolean).join(' · ') }}
           </span>
         </span>
-        <span v-else class="names muted">Empty</span>
       </button>
+      <HexCode
+        v-if="color"
+        :key="color.hex"
+        class="hex"
+        :hex-code="color.hex"
+        :style="{ '--color': '#faf7f0' }"
+      />
       <button
         v-if="color && !compact"
         type="button"
@@ -65,7 +95,7 @@ const emit = defineEmits<{ remove: [index: number]; select: [index: number] }>()
 .layers {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.125rem;
 
   margin: 0;
   padding: 0;
@@ -84,16 +114,8 @@ li {
     background-color: rgb(0 0 0 / 4%);
   }
 
-  &.active {
+  &.open {
     background-color: #efe9dc;
-    box-shadow: inset 0 0 0 1.5px #2b2b2b;
-  }
-}
-
-.compact li {
-  box-shadow: none;
-
-  &.active {
     box-shadow: inset 0 0 0 1.5px #2b2b2b;
   }
 }
@@ -104,8 +126,9 @@ li {
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  min-height: 3rem;
 
-  padding: 0.375rem 0.5rem;
+  padding: 0.125rem 0 0.125rem 0.625rem;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -117,21 +140,29 @@ li {
 
 .compact .layer {
   gap: 0.5rem;
-  padding: 0.125rem 0.375rem;
+  min-height: 2.75rem;
+  padding-left: 0.5rem;
 }
 
-.index {
-  width: 1rem;
-  font-size: 0.75rem;
+.grip {
+  flex: none;
+  width: 0.75rem;
+  height: 1.25rem;
+
+  fill: none;
+  stroke: #8a8478;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  cursor: grab;
 }
 
 .swatch {
-  flex: 0 0 auto;
+  flex: none;
   width: 2.25rem;
   height: 2.25rem;
 
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
 
   &.empty {
     box-shadow: none;
@@ -141,8 +172,8 @@ li {
 }
 
 .compact .swatch {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .names {
@@ -151,17 +182,18 @@ li {
   flex-direction: column;
   min-width: 0;
 
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
-.compact .names {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 0.5rem;
+.kanji,
+.muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .kanji {
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
 }
 
 .compact .kanji {
@@ -174,12 +206,17 @@ li {
 }
 
 .hex {
+  flex: none;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.375rem;
+
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .remove {
-  flex: 0 0 auto;
+  flex: none;
   width: 2.75rem;
   height: 2.75rem;
 

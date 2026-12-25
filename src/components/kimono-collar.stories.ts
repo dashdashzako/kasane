@@ -12,9 +12,7 @@ const meta = {
   title: 'Components/KimonoCollar',
   component: KimonoCollar,
   args: { layers: colors('kokiiro', 'kurenai', "choushun'iro", 'sekichikuiro') },
-  decorators: [
-    () => ({ template: '<div style="width: 22rem; height: 15rem; padding: 1rem"><story /></div>' }),
-  ],
+  decorators: [() => ({ template: '<div style="width: 22rem; padding: 1rem"><story /></div>' })],
 } satisfies Meta<typeof KimonoCollar>
 
 export default meta
@@ -29,15 +27,14 @@ export const FourLayers: Story = {
   },
 }
 
-export const Blues: Story = {
-  args: { layers: colors('kachikaeshi', 'aiiro', 'masuhanairo', 'amairo') },
+export const OpenLayer: Story = {
+  args: { open: 1 },
 }
 
-export const Small: Story = {
-  args: { depth: 96, step: 16 },
-  decorators: [() => ({ template: '<div style="width: 7.5rem; height: 8.75rem"><story /></div>' })],
+export const EmptyLayer: Story = {
+  args: { layers: [...colors('kokiiro'), null, ...colors("choushun'iro"), null], open: 1 },
 }
 
 export const Empty: Story = {
-  args: { layers: [] },
+  args: { layers: [null, null, null, null] },
 }

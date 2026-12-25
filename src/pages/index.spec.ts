@@ -1,16 +1,69 @@
-import { render } from '@testing-library/vue'
-import { expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/vue'
+import { flushPromises } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import App from '@/App.vue'
 import router from '@/router/index'
 
-import IndexPage from './index.vue'
+const renderAt = async (path: string) => {
+  await router.push(path)
 
-it('shows the title and a link to every color, nothing selected', () => {
-  const { getAllByRole, getByRole, queryByRole } = render(IndexPage, {
-    global: { plugins: [router] },
+  const result = render(App, { global: { plugins: [router] } })
+  await flushPromises()
+
+  return result
+}
+
+describe('page', () => {
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn()
   })
 
-  expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-  expect(getAllByRole('link')).toHaveLength(452)
-  expect(queryByRole('region', { name: 'Selected colour' })).toBeNull()
+  it('shows the title and a link to every colour, none selected', async () => {
+    const { getAllByRole, getByRole } = await renderAt('/')
+    const links = getAllByRole('link')
+
+    expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
+    expect(links).toHaveLength(452)
+    expect(links.some((link) => link.hasAttribute('aria-current'))).toBe(false)
+  })
+
+  it('shows the colour of the address', async () => {
+    const { getByRole, getByText } = await renderAt('/color/akaneiro')
+
+    expect(getByText('あかねいろ · Akaneiro · #B7282E')).not.toBeNull()
+    expect(getByRole('link', { name: '茜色 あかねいろ' }).getAttribute('aria-current')).toBe('true')
+  })
+
+  it('falls back to white for an unknown colour', async () => {
+    const { getByText } = await renderAt('/color/unknown')
+
+    expect(getByText('しろ · Shiro · #FFFFFF')).not.toBeNull()
+  })
+
+  it.each(['akaneiro', 'karacha-2'])('scrolls to %s', async (hepburn) => {
+    await renderAt(`/color/${hepburn}`)
+
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView)
+
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'auto', block: 'center' })
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById(hepburn))
+  })
+
+  it('keeps the view, and so the undo history, when a colour is picked', async () => {
+    const { container, getByRole } = await renderAt('/')
+    const view = container.querySelector('.kasane')
+
+    await fireEvent.click(getByRole('link', { name: '藍色 あいいろ' }))
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/color/aiiro')
+    expect(container.querySelector('.kasane')).toBe(view)
+
+    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+
+    expect(getByRole('img').getAttribute('aria-label')).toBe(
+      'Kimono collar layering 濃色, 紅, 長春色, 石竹色',
+    )
+  })
 })

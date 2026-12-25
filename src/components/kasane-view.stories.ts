@@ -30,26 +30,23 @@ export const Phone: Story = {
   decorators: [phone],
 }
 
-export const PhoneSheetOpen: Story = {
-  args: { layout: 'phone' },
-  decorators: [phone],
+export const TryingAnIdea: Story = {
+  args: { layout: 'desktop' },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Show layer details' }))
+    await userEvent.hover(canvas.getByRole('button', { name: /^Usuyou/ }))
 
-    await expect(canvas.getByRole('heading', { level: 2, name: 'Your layering' })).toBeVisible()
+    await expect(canvas.getByRole('img')).toHaveAccessibleName(/layering 紅, .+, 白$/)
   },
 }
 
-export const PhoneHarmonised: Story = {
-  args: { layout: 'phone', selected: color('aiiro') },
+export const PhoneIdeaWorn: Story = {
+  args: { layout: 'phone' },
   decorators: [phone],
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: /^Layer 2/ }))
-    await userEvent.click(canvas.getByRole('button', { name: 'Put in layer 2' }))
-    await userEvent.click(canvas.getByRole('button', { name: 'Harmonise around layer 2' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Blues' }))
+    await userEvent.click(canvas.getByRole('link', { name: /^藍色/ }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Usuyou 薄様' }))
 
-    await expect(canvas.getByRole('img')).toHaveAccessibleName(
-      'Kimono collar layering 褐返, 藍色, 舛花色, 天色',
-    )
+    await expect(canvas.getByRole('img')).toHaveAccessibleName(/layering 藍色, .+, 白$/)
   },
 }

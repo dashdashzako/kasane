@@ -13,8 +13,8 @@ const layers = ['kokiiro', 'kurenai', "choushun'iro", 'sekichikuiro'].map(
 const meta = {
   title: 'Components/LayerList',
   component: LayerList,
-  args: { active: 1, anchor: layers[1], layers, onRemove: fn(), onSelect: fn() },
-  decorators: [() => ({ template: '<div style="width: 22rem; padding: 1rem"><story /></div>' })],
+  args: { layers, onDrop: fn(), onRemove: fn(), onSelect: fn(), open: 1 },
+  decorators: [() => ({ template: '<div style="width: 24.5rem; padding: 1rem"><story /></div>' })],
 } satisfies Meta<typeof LayerList>
 
 export default meta
@@ -31,10 +31,15 @@ export const Default: Story = {
   },
 }
 
+export const TryingAColour: Story = {
+  args: { trying: 'colour' },
+}
+
 export const Compact: Story = {
   args: { compact: true },
+  decorators: [() => ({ template: '<div style="width: 15.5rem; padding: 1rem"><story /></div>' })],
 }
 
 export const WithEmptyLayers: Story = {
-  args: { active: 2, layers: [layers[0] ?? null, layers[1] ?? null, null, null] },
+  args: { layers: [layers[0] ?? null, layers[1] ?? null, null, null], open: 2 },
 }

@@ -1,11 +1,14 @@
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import { useLayerDrag } from '@/composables/use-layer-drag'
 import { type Color, findColorByHepburn } from '@/data/colors'
 
 import KimonoCollar from './kimono-collar.vue'
 
 const layers = ['kokiiro', 'kurenai', 'shiro'].map(findColorByHepburn) as Color[]
+
+const bandsOf = (container: Element) => [...container.querySelectorAll('.band')]
 
 describe('<kimono-collar>', () => {
   it('names its layers, outer collar first', () => {
@@ -14,37 +17,62 @@ describe('<kimono-collar>', () => {
     expect(getByRole('img').getAttribute('aria-label')).toBe('Kimono collar layering 濃色, 紅, 白')
   })
 
-  it('shifts each inner layer up by one step, behind the outer ones', () => {
-    const { container } = render(KimonoCollar, { props: { layers, step: 20, depth: 100 } })
-    const shapes = [...container.querySelectorAll<HTMLElement>('.layer')]
+  it('draws each inner layer as a band inside the outer ones', () => {
+    const { container } = render(KimonoCollar, {
+      props: { depth: 100, height: 120, layers, step: 20, width: 200 },
+    })
 
-    expect(shapes.map(({ style }) => style.transform)).toEqual([
-      'translateY(0px)',
-      'translateY(-20px)',
-      'translateY(-40px)',
+    expect(bandsOf(container).map((band) => band.getAttribute('points'))).toEqual([
+      '0,0 100,100 200,0 200,120 0,120',
+      '0,0 100,100 200,0 180,0 100,80 20,0',
+      '20,0 100,80 180,0 160,0 100,60 40,0',
     ])
-    expect(shapes.map(({ style }) => style.zIndex)).toEqual(['3', '2', '1'])
-    expect(container.querySelector<HTMLElement>('.collar')?.style.getPropertyValue('--depth')).toBe(
-      '100px',
-    )
   })
 
-  it('keeps each layer at its place when one is empty', () => {
+  it('lets the next layer show through an empty one', () => {
     const { container, getByRole } = render(KimonoCollar, {
-      props: { layers: [layers[0] as Color, null, layers[2] as Color, null], step: 20 },
+      props: { layers: [layers[0] as Color, null, layers[2] as Color, null] },
     })
-    const shapes = [...container.querySelectorAll<HTMLElement>('.layer')]
 
     expect(getByRole('img').getAttribute('aria-label')).toBe('Kimono collar layering 濃色, 白')
-    expect(shapes.map(({ style }) => style.transform)).toEqual([
-      'translateY(0px)',
-      'translateY(-40px)',
+    expect(bandsOf(container).map((band) => band.getAttribute('fill'))).toEqual([
+      '#634950',
+      '#FFFFFF',
+      '#FFFFFF',
+      'transparent',
     ])
   })
 
   it('shows an empty collar without layers', () => {
-    const { getByRole } = render(KimonoCollar, { props: { layers: [] } })
+    const { getByRole } = render(KimonoCollar, { props: { layers: [null, null] } })
 
     expect(getByRole('img').getAttribute('aria-label')).toBe('Empty kimono collar')
+  })
+
+  it('outlines the open layer', () => {
+    const { container } = render(KimonoCollar, { props: { layers, open: 1 } })
+    const outline = container.querySelector('.outline:not(.halo)')
+
+    expect(outline?.getAttribute('points')).toBe(bandsOf(container)[1]?.getAttribute('points'))
+  })
+
+  it('opens the clicked band and takes drops', async () => {
+    const { container, emitted } = render(KimonoCollar, { props: { layers } })
+    const bands = bandsOf(container)
+    const { end } = useLayerDrag()
+
+    await fireEvent.click(bands[2] as Element)
+    await fireEvent.drop(bands[1] as Element)
+    end()
+
+    expect(emitted('select')).toEqual([[2]])
+    expect(emitted('drop')).toEqual([[1]])
+  })
+
+  it('stays silent when decorative', () => {
+    const { container, queryByRole } = render(KimonoCollar, { props: { decorative: true, layers } })
+
+    expect(queryByRole('img')).toBeNull()
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 })

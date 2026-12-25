@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import { useLayerDrag } from '@/composables/use-layer-drag'
 import { type Color, findColorByHepburn } from '@/data/colors'
 import router from '@/router'
 
@@ -44,25 +45,48 @@ describe('<color-cloth>', () => {
     expect(emitted('preview')).toEqual([[colors[1]], [null], [colors[1]], [null]])
   })
 
-  it('stacks named bands and opens the selected one, which can be put in a layer', async () => {
-    const { emitted, getByRole, getByText, queryAllByRole } = renderCloth({
-      layer: 3,
+  it('says and marks which colours are worn', () => {
+    const { container, getByRole } = renderCloth({ worn: ['aiiro'] })
+
+    expect(getByRole('link', { name: '藍色 あいいろ, worn' })).not.toBeNull()
+    expect(container.querySelectorAll('.worn')).toHaveLength(1)
+  })
+
+  it('stacks named bands on phones', () => {
+    const { getByRole, queryAllByRole } = renderCloth({
       orientation: 'horizontal',
-      selected: 'aiiro',
+      worn: ['kurenai'],
     })
 
     expect(queryAllByRole('group')).toHaveLength(0)
-    expect(getByRole('link', { name: '紅くれない' }).textContent).toContain('紅')
-    expect(getByText('Aiiro')).not.toBeNull()
+    expect(getByRole('link', { name: '紅くれないworn' })).not.toBeNull()
+    expect(getByRole('link', { name: '藍色あいいろ' })).not.toBeNull()
+  })
 
-    await fireEvent.click(getByRole('button', { name: 'Put in layer 3' }))
+  it('puts the clicked colour in a layer, unless the click opens a tab or a window', async () => {
+    const { emitted, getByRole } = renderCloth()
+    const link = getByRole('link', { name: '藍色 あいいろ' })
+
+    await fireEvent.click(link)
+    await fireEvent.click(link, { ctrlKey: true })
+    await fireEvent.click(link, { metaKey: true })
+    await fireEvent.click(link, { shiftKey: true })
 
     expect(emitted('place')).toEqual([[colors[1]]])
   })
 
-  it('keeps every band closed without a selection', () => {
-    const { queryByRole } = renderCloth({ orientation: 'horizontal' })
+  it('lets a colour be dragged onto a layer', async () => {
+    const { getByRole } = renderCloth()
+    const link = getByRole('link', { name: '藍色 あいいろ' })
+    const { take } = useLayerDrag()
 
-    expect(queryByRole('button', { name: /Put in layer/ })).toBeNull()
+    await fireEvent.dragStart(link)
+
+    expect(take()).toEqual({ color: colors[1], kind: 'colour' })
+
+    await fireEvent.dragStart(link)
+    await fireEvent.dragEnd(link)
+
+    expect(take()).toBeNull()
   })
 })

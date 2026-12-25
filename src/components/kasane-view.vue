@@ -9,6 +9,7 @@ import FamilyTabs from '@/components/family-tabs.vue'
 import LayeringPanel from '@/components/layering-panel.vue'
 import LayeringSheet from '@/components/layering-sheet.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
+import { useLayerDrag } from '@/composables/use-layer-drag'
 import { useLayers } from '@/composables/use-layers'
 import { romajiOf, sortForCloth, traitsOf } from '@/data/color-science'
 import { colors } from '@/data/colors'
@@ -24,11 +25,41 @@ const familyOf = new Map(cloth.map((color) => [color.hepburn, traitsOf(color.hex
 
 const isNarrowViewport = useMediaQuery('(max-width: 45rem)')
 const isPhone = computed(() => (layout ? layout === 'phone' : isNarrowViewport.value))
-const { active, anchor, clear, harmonise, layers, place, remove, select } = useLayers()
+const {
+  canRedo,
+  canUndo,
+  drop,
+  ideas,
+  layers,
+  moreIdeas,
+  place,
+  redo,
+  remove,
+  select,
+  shown,
+  start,
+  tryColor,
+  tryIdea,
+  undo,
+  wear,
+} = useLayers()
+const { take } = useLayerDrag()
 
 const family = ref<null | number>(null)
-const sheetOpen = ref(false)
 const previewed = ref<Color | null>(null)
+
+/** The header names the colour under the pointer, else the one the address points to. */
+const named = computed(() => previewed.value ?? selected)
+
+const worn = computed(() => layers.value.flatMap((color) => (color ? [color.hepburn] : [])))
+
+const preview = (color: Color | null) => {
+  // A finger does not hover: on phones, a tap puts the colour in the layer right away.
+  if (!isPhone.value) {
+    previewed.value = color
+    tryColor(color)
+  }
+}
 
 const bands = computed(() =>
   family.value === null
@@ -52,8 +83,9 @@ watchEffect(
     const behavior: ScrollOptions['behavior'] =
       supportsAnimations.value && !isFirstScroll ? 'smooth' : 'auto'
 
+    // A colour picked on the cloth is already in view: do not move it from under the pointer.
+    element.scrollIntoView({ behavior, block: isFirstScroll ? 'center' : 'nearest' })
     isFirstScroll = false
-    element.scrollIntoView({ behavior, block: 'center' })
   },
   { flush: 'post' },
 )
@@ -67,14 +99,14 @@ watchEffect(
       </h1>
       <p class="subtitle">Traditional Colors of Japan</p>
       <p v-if="!isPhone" class="hint">
-        <template v-if="previewed">
-          <span class="swatch" :style="{ backgroundColor: previewed.hex }" />
-          <span class="kanji">{{ previewed.kanji }}</span>
-          <span class="text">
-            {{ previewed.reading }} · {{ romajiOf(previewed) }} · {{ previewed.hex }}
-          </span>
+        <template v-if="named">
+          <span class="swatch" :style="{ backgroundColor: named.hex }" />
+          <span class="kanji">{{ named.kanji }}</span>
+          <span class="text"> {{ named.reading }} · {{ romajiOf(named) }} · {{ named.hex }} </span>
         </template>
-        <span v-else class="text">Hover the cloth to read a colour, click to select it</span>
+        <span v-else class="text"
+          >Hover the cloth to try a colour on the open layer, click to keep it</span
+        >
       </p>
     </header>
 
@@ -84,36 +116,42 @@ watchEffect(
       <ColorCloth
         :colors="isPhone ? bands : cloth"
         :orientation="isPhone ? 'horizontal' : 'vertical'"
-        :layer="active + 1"
         :selected="selected?.hepburn"
-        @place="place"
-        @preview="previewed = $event"
+        :worn="worn"
+        @place="place($event)"
+        @preview="preview"
       />
     </nav>
 
     <LayeringPanel
       v-if="!isPhone"
       class="panel"
-      :active="active"
-      :anchor="anchor"
+      :can-redo="canRedo"
+      :can-undo="canUndo"
+      :ideas="ideas"
       :layers="layers"
-      :selected="selected"
-      @clear="clear"
-      @harmonise="harmonise"
-      @place="place"
+      :shown="shown"
+      :start="start"
+      @drop="drop(take(), $event)"
+      @look="tryIdea"
+      @more="moreIdeas"
+      @redo="redo"
       @remove="remove"
       @select="select"
+      @undo="undo"
+      @wear="wear"
     />
     <LayeringSheet
       v-else
-      v-model:open="sheetOpen"
-      :active="active"
-      :anchor="anchor"
+      :can-undo="canUndo"
+      :ideas="ideas"
       :layers="layers"
-      @clear="clear"
-      @harmonise="harmonise"
-      @remove="remove"
+      :open="shown.open"
+      :start="start"
+      @more="moreIdeas"
       @select="select"
+      @undo="undo"
+      @wear="wear"
     />
   </div>
 </template>

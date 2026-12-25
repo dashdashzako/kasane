@@ -2,67 +2,63 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import { type Color, findColorByHepburn } from '@/data/colors'
+import { layeringIdeas } from '@/data/layering-ideas'
 
 import LayeringPanel from './layering-panel.vue'
 
 const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
 const layers = [color('kokiiro'), color('kurenai'), null, null]
-const empty = [null, null, null, null]
+const tried = [color('kokiiro'), color('aiiro'), null, null]
+
+const props = {
+  canRedo: false,
+  canUndo: true,
+  ideas: layeringIdeas(color('kurenai')),
+  layers,
+  shown: { layers: tried, open: 1, trying: 'colour' as const },
+  start: color('kurenai'),
+}
 
 describe('<layering-panel>', () => {
-  it('shows the selected colour and puts it in the active layer', async () => {
-    const { emitted, getByRole, getByText } = render(LayeringPanel, {
-      props: { active: 2, layers, selected: color('aiiro') },
-    })
+  it('draws what is being tried on, with ideas around the colour that is worn', () => {
+    const { getByRole, getByText } = render(LayeringPanel, { props })
 
-    expect(getByRole('heading', { level: 2, name: '藍色' })).not.toBeNull()
-    expect(getByText('あいいろ · Aiiro')).not.toBeNull()
-
-    await fireEvent.click(getByRole('button', { name: 'Put in layer 3' }))
-
-    expect(emitted('place')).toEqual([[color('aiiro')]])
+    expect(getByRole('img').getAttribute('aria-label')).toBe('Kimono collar layering 濃色, 藍色')
+    expect(getByText('Aiiro · trying')).not.toBeNull()
+    expect(getByRole('heading', { level: 3, name: 'Ideas around 紅' })).not.toBeNull()
   })
 
-  it('draws the layers and passes their actions on', async () => {
-    const { emitted, getByRole } = render(LayeringPanel, { props: { active: 1, layers } })
-
-    expect(getByRole('img').getAttribute('aria-label')).toBe('Kimono collar layering 濃色, 紅')
+  it('passes the actions on', async () => {
+    const { container, emitted, getAllByRole, getByRole } = render(LayeringPanel, {
+      props: { ...props, canRedo: true },
+    })
+    const idea = getByRole('button', { name: /^Quiet/ })
 
     await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
+    await fireEvent.click(container.querySelectorAll('.collar .band')[3] as Element)
+    await fireEvent.drop(getAllByRole('listitem')[0] as Element)
+    await fireEvent.drop(container.querySelectorAll('.collar .band')[1] as Element)
     await fireEvent.click(getByRole('button', { name: 'Empty layer 2' }))
-    await fireEvent.click(getByRole('button', { name: 'Harmonise around layer 2' }))
-    await fireEvent.click(getByRole('button', { name: 'Clear' }))
+    await fireEvent.pointerEnter(idea)
+    await fireEvent.click(idea)
+    await fireEvent.click(getByRole('button', { name: 'Other shades' }))
+    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+    await fireEvent.click(getByRole('button', { name: 'Redo' }))
 
-    expect(emitted('select')).toEqual([[2]])
+    expect(emitted('select')).toEqual([[2], [3]])
+    expect(emitted('drop')).toEqual([[0], [1]])
     expect(emitted('remove')).toEqual([[1]])
-    expect(emitted('harmonise')).toHaveLength(1)
-    expect(emitted('clear')).toHaveLength(1)
+    expect(emitted('look')).toEqual([[5]])
+    expect(emitted('wear')).toEqual([[5]])
+    expect(emitted('more')).toHaveLength(1)
+    expect(emitted('undo')).toHaveLength(1)
+    expect(emitted('redo')).toHaveLength(1)
   })
 
-  it('explains what harmonising does from the active layer', () => {
-    const { getByText } = render(LayeringPanel, { props: { active: 1, layers } })
+  it('only undoes and redoes what it can', () => {
+    const { getByRole } = render(LayeringPanel, { props })
 
-    expect(getByText(/Harmonise keeps 紅 in layer 2/)).not.toBeNull()
-  })
-
-  it('cannot harmonise from an empty layer', () => {
-    const { getByRole, getByText } = render(LayeringPanel, { props: { active: 2, layers } })
-
-    expect(getByText(/put one in layer 3 first/)).not.toBeNull()
-    expect(
-      (getByRole('button', { name: 'Harmonise around layer 3' }) as HTMLButtonElement).disabled,
-    ).toBe(true)
-  })
-
-  it('has nothing to harmonise or clear without layers', () => {
-    const { getByRole, queryByRole } = render(LayeringPanel, {
-      props: { active: 0, layers: empty },
-    })
-
-    expect(queryByRole('region', { name: 'Selected colour' })).toBeNull()
-    expect(
-      (getByRole('button', { name: 'Harmonise around layer 1' }) as HTMLButtonElement).disabled,
-    ).toBe(true)
-    expect((getByRole('button', { name: 'Clear' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(false)
+    expect((getByRole('button', { name: 'Redo' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })

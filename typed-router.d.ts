@@ -57,11 +57,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index.vue': {
       routes:
         | '/'
-      views:
-        | never
-    }
-    'src/pages/color/[hepburn].vue': {
-      routes:
         | '/color/[hepburn]'
       views:
         | never

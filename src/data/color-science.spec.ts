@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   families,
-  harmonise,
-  HARMONY_STEP,
-  hueDistance,
   inkFor,
-  LAYER_COUNT,
   perceivedLightnessOf,
   relativeLuminanceOf,
   romajiOf,
@@ -82,15 +78,6 @@ describe('traitsOf', () => {
   })
 })
 
-describe('hueDistance', () => {
-  it('goes the short way round the colour wheel', () => {
-    expect(hueDistance(10, 350)).toBe(20)
-    expect(hueDistance(350, 10)).toBe(20)
-    expect(hueDistance(90, 270)).toBe(180)
-    expect(hueDistance(30, 60)).toBe(30)
-  })
-})
-
 describe('romajiOf', () => {
   it('capitalises the slug and drops its homophone suffix', () => {
     expect(romajiOf({ hepburn: 'akaneiro' })).toBe('Akaneiro')
@@ -121,84 +108,5 @@ describe('sortForCloth', () => {
 
     expect(lightnesses).toEqual(ascending(lightnesses).reverse())
     expect(last(sorted)).toBe(last(neutrals))
-  })
-})
-
-describe('harmonise', () => {
-  const filled = (layers: readonly (Color | null)[]) =>
-    layers.filter((layer): layer is Color => !!layer)
-
-  it('keeps the anchor in its layer and fills the three others', () => {
-    expect(harmonise(color('kurenai'), colors, 1).map((layer) => layer?.hepburn)).toEqual([
-      'kokiiro',
-      'kurenai',
-      "choushun'iro",
-      'sekichikuiro',
-    ])
-  })
-
-  it.each(['akaneiro', 'aiiro', 'moegi', 'kobicha', 'kihadairo', 'sumi', 'shiro'])(
-    'builds four layers around %s, from dark to light, whatever its layer',
-    (hepburn) => {
-      for (const anchorLayer of [0, 1, 2, 3]) {
-        const layers = harmonise(color(hepburn), colors, anchorLayer)
-        const lightnesses = filled(layers).map(lightness)
-
-        expect(layers).toHaveLength(LAYER_COUNT)
-        expect(layers[anchorLayer]).toBe(color(hepburn))
-        expect(new Set(filled(layers)).size).toBe(filled(layers).length)
-        expect(lightnesses).toEqual([...lightnesses].sort((a, b) => a - b))
-      }
-    },
-  )
-
-  it('stays within 15° of hue when enough colours are that close', () => {
-    const anchor = color('aiiro')
-
-    for (const layer of filled(harmonise(anchor, colors, 0))) {
-      expect(hueDistance(traitsOf(layer.hex).hue, traitsOf(anchor.hex).hue)).toBeLessThanOrEqual(15)
-    }
-  })
-
-  it('looks further round the wheel when few colours share the hue', () => {
-    const anchor = color('asamidori')
-    const layers = filled(harmonise(anchor, colors, 1))
-    const distances = layers.map(({ hex }) =>
-      hueDistance(traitsOf(hex).hue, traitsOf(anchor.hex).hue),
-    )
-
-    expect(layers).toHaveLength(LAYER_COUNT)
-    expect(Math.max(...distances)).toBeGreaterThan(15)
-  })
-
-  it('pairs neutrals with neutrals only', () => {
-    for (const layer of filled(harmonise(color('sumi'), colors, 2))) {
-      expect(familyKey(layer.hex)).toBe('nezumi')
-    }
-  })
-
-  it('aims for one lightness step between layers', () => {
-    const layers = filled(harmonise(color('aiiro'), colors, 1)).map(lightness)
-    const gaps = layers.slice(1).map((value, index) => value - (layers[index] as number))
-
-    for (const gap of gaps) {
-      expect(gap).toBeGreaterThan(HARMONY_STEP / 2)
-      expect(gap).toBeLessThan(HARMONY_STEP * 1.5)
-    }
-  })
-
-  it('leaves a layer empty rather than put a lighter colour outside', () => {
-    expect(harmonise(color('shiro'), colors, 1)).toEqual([
-      expect.anything(),
-      color('shiro'),
-      null,
-      null,
-    ])
-  })
-
-  it('leaves layers empty when nothing else is close', () => {
-    const anchor = color('kurenai')
-
-    expect(harmonise(anchor, [anchor], 2)).toEqual([null, null, anchor, null])
   })
 })

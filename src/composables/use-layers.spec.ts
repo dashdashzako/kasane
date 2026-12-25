@@ -3,99 +3,162 @@ import { nextTick } from 'vue'
 
 import { type Color, findColorByHepburn } from '@/data/colors'
 
-import { useLayers } from './use-layers'
+import { type Layers, useLayers } from './use-layers'
 
 const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
-const slugs = (list: readonly (Color | null)[]) => list.map((layer) => layer?.hepburn ?? null)
+const slugs = (list: Layers) => list.map((layer) => layer?.hepburn ?? null)
+const DEFAULTS = ['kokiiro', 'kurenai', "choushun'iro", 'sekichikuiro']
 
 describe('useLayers', () => {
-  it('starts with a harmony around kurenai in layer 2', () => {
-    const { active, anchor, layers } = useLayers()
+  it('starts with four reds, kurenai open', () => {
+    const { layers, shown, start } = useLayers()
 
-    expect(slugs(layers.value)).toEqual(['kokiiro', 'kurenai', "choushun'iro", 'sekichikuiro'])
-    expect(anchor.value).toBe(color('kurenai'))
-    expect(active.value).toBe(0)
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+    expect(shown.value).toMatchObject({ open: 1, trying: null })
+    expect(start.value).toBe(color('kurenai'))
   })
 
-  it('puts a colour in the active layer, then moves to the next empty one', () => {
-    const { active, clear, layers, place, select } = useLayers()
+  it('puts a colour in the open layer, which stays open', () => {
+    const { layers, place, select, shown } = useLayers()
 
-    clear()
     select(2)
     place(color('aiiro'))
 
-    expect(slugs(layers.value)).toEqual([null, null, 'aiiro', null])
-    expect(active.value).toBe(3)
-
-    place(color('shiro'))
-
-    expect(active.value).toBe(0)
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'kurenai', 'aiiro', 'sekichikuiro'])
+    expect(shown.value.open).toBe(2)
   })
 
-  it('replaces the colour of a full layer and stays on it when no layer is empty', () => {
-    const { active, layers, place, select } = useLayers()
-
-    select(1)
-    place(color('aiiro'))
-
-    expect(slugs(layers.value)).toEqual(['kokiiro', 'aiiro', "choushun'iro", 'sekichikuiro'])
-    expect(active.value).toBe(1)
-  })
-
-  it('moves a colour that is already in another layer', () => {
+  it('trades places when the colour is already worn', () => {
     const { layers, place, select } = useLayers()
 
     select(3)
-    place(color('kurenai'))
+    place(color('kokiiro'))
 
-    expect(slugs(layers.value)).toEqual(['kokiiro', null, "choushun'iro", 'kurenai'])
+    expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", 'kokiiro'])
   })
 
-  it('empties a layer and clears them all', () => {
-    const { active, clear, layers, remove, select } = useLayers()
+  it('tries a colour on without keeping it', () => {
+    const { layers, shown, tryColor } = useLayers()
+
+    tryColor(color('aiiro'))
+
+    expect(slugs(shown.value.layers)).toEqual(['kokiiro', 'aiiro', "choushun'iro", 'sekichikuiro'])
+    expect(shown.value.trying).toBe('colour')
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+
+    tryColor(color('kurenai'))
+
+    expect(shown.value.trying).toBeNull()
+
+    tryColor(null)
+
+    expect(slugs(shown.value.layers)).toEqual(DEFAULTS)
+  })
+
+  it('tries an idea on, then wears it with the starting colour still open', () => {
+    const { ideas, layers, shown, start, tryIdea, wear } = useLayers()
+    const usuyou = ideas.value.findIndex(({ key }) => key === 'usuyou')
+    const expected = slugs(ideas.value[usuyou]?.layers ?? [])
+
+    tryIdea(usuyou)
+
+    expect(shown.value).toMatchObject({ open: 0, trying: 'idea' })
+    expect(slugs(shown.value.layers)).toEqual(expected)
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+
+    wear(usuyou)
+    tryIdea(usuyou)
+
+    expect(slugs(layers.value)).toEqual(expected)
+    expect(shown.value).toMatchObject({ open: 0, trying: null })
+    expect(start.value).toBe(color('kurenai'))
+  })
+
+  it('gives other shades on demand, and the closest ones again for another layer', () => {
+    const { ideas, moreIdeas, select } = useLayers()
+    const first = ideas.value
+
+    moreIdeas()
+
+    expect(ideas.value).not.toEqual(first)
+
+    select(1)
+
+    expect(ideas.value).toEqual(first)
+  })
+
+  it('has no idea to give for an empty layer', () => {
+    const { ideas, remove, start, tryIdea, shown } = useLayers()
 
     remove(1)
+    tryIdea(0)
 
-    expect(slugs(layers.value)).toEqual(['kokiiro', null, "choushun'iro", 'sekichikuiro'])
-
-    select(2)
-    clear()
-
-    expect(slugs(layers.value)).toEqual([null, null, null, null])
-    expect(active.value).toBe(0)
+    expect(start.value).toBeNull()
+    expect(ideas.value).toEqual([])
+    expect(shown.value.trying).toBeNull()
   })
 
-  it('harmonises around the active layer, whose colour becomes the anchor', () => {
-    const { anchor, clear, harmonise, layers, place, select } = useLayers()
+  it('drops a colour on any layer, and swaps two layers', () => {
+    const { drop, layers, shown } = useLayers()
 
-    clear()
-    select(1)
+    drop({ color: color('aiiro'), kind: 'colour' }, 3)
+
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'kurenai', "choushun'iro", 'aiiro'])
+
+    drop({ index: 3, kind: 'layer' }, 0)
+
+    expect(slugs(layers.value)).toEqual(['aiiro', 'kurenai', "choushun'iro", 'kokiiro'])
+    expect(shown.value.open).toBe(0)
+
+    drop(null, 2)
+
+    expect(shown.value.open).toBe(0)
+  })
+
+  it('undoes and redoes changes, but not clicks that change nothing', () => {
+    const { canRedo, canUndo, layers, place, redo, remove, undo } = useLayers()
+
+    undo()
+    place(color('kurenai'))
+
+    expect(canUndo.value).toBe(false)
+
     place(color('aiiro'))
-    select(1)
-    harmonise()
-
-    expect(slugs(layers.value)).toEqual(['kachikaeshi', 'aiiro', 'masuhanairo', 'amairo'])
-    expect(anchor.value).toBe(color('aiiro'))
-  })
-
-  it('does nothing when asked to harmonise an empty layer', () => {
-    const { harmonise, layers, remove, select } = useLayers()
-
     remove(0)
-    select(0)
-    harmonise()
+    undo()
 
-    expect(slugs(layers.value)).toEqual([null, 'kurenai', "choushun'iro", 'sekichikuiro'])
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'aiiro', "choushun'iro", 'sekichikuiro'])
+
+    undo()
+
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+    expect(canUndo.value).toBe(false)
+
+    redo()
+
+    expect(slugs(layers.value)).toEqual(['kokiiro', 'aiiro', "choushun'iro", 'sekichikuiro'])
+
+    place(color('shiro'))
+
+    expect(canRedo.value).toBe(false)
   })
 
-  it('keeps the layers between visits and empties those whose colour no longer exists', async () => {
+  it('keeps the layers between visits, and opens the first empty one', async () => {
     localStorage.setItem('kasane:layers', JSON.stringify(['aiiro', 'gone', 'shiro']))
 
-    const { active, anchor, layers } = useLayers()
+    const { layers, shown } = useLayers()
     await nextTick()
 
     expect(slugs(layers.value)).toEqual(['aiiro', null, 'shiro', null])
-    expect(anchor.value).toBeUndefined()
-    expect(active.value).toBe(1)
+    expect(shown.value.open).toBe(1)
+  })
+
+  it('lets a colour fill an empty layer from another one', () => {
+    const { layers, place, remove } = useLayers()
+
+    remove(0)
+    place(color('kurenai'))
+
+    expect(slugs(layers.value)).toEqual(['kurenai', null, "choushun'iro", 'sekichikuiro'])
   })
 })
