@@ -24,8 +24,9 @@ describe('page', () => {
     const links = getAllByRole('link')
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(links).toHaveLength(452)
-    expect(links.some((link) => link.hasAttribute('aria-current'))).toBe(false)
+    // The two links of the header come first.
+    expect(links).toHaveLength(452 + 2)
+    expect(links.slice(2).some((link) => link.hasAttribute('aria-current'))).toBe(false)
   })
 
   it('shows the colour of the address', async () => {
@@ -75,5 +76,36 @@ describe('page', () => {
     expect(panel.getByRole('img').getAttribute('aria-label')).toBe(
       'Kimono collar layering 濃色, 紅, 長春色, 石竹色',
     )
+  })
+
+  it('opens a layering from its address, in the version of a text', async () => {
+    const { getByRole } = await renderAt('/layerings/koubai-no-nioi?text=nyokan')
+
+    expect(getByRole('heading', { name: '紅梅の匂' })).not.toBeNull()
+    expect(getByRole('link', { name: '1481' }).getAttribute('aria-current')).toBe('true')
+  })
+
+  it.each(['/layerings', '/layerings/unknown'])('lists the layerings at %s', async (path) => {
+    const { getByRole } = await renderAt(path)
+
+    expect(getByRole('heading', { name: 'Sources' })).not.toBeNull()
+    expect(getByRole('link', { name: 'Layerings' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('goes from a layering to its details, then to its colours', async () => {
+    const { container, getByRole } = await renderAt('/layerings')
+    const panel = within(container.querySelector('aside') as HTMLElement)
+
+    await fireEvent.click(getByRole('button', { name: /^花山吹/ }))
+    await fireEvent.click(panel.getByRole('link', { name: 'Details' }))
+    await flushPromises()
+
+    expect(router.currentRoute.value.fullPath).toBe('/layerings/hana-yamabuki?text=masasuke')
+
+    await fireEvent.click(getByRole('button', { name: 'Change its colours' }))
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/')
+    expect(panel.getAllByRole('listitem').length).toBeGreaterThanOrEqual(6)
   })
 })

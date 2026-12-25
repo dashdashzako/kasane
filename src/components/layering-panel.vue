@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { Layers, Trying } from '@/composables/use-layers'
+import { computed } from 'vue'
+
+import type { Layers, Origin, Trying } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
 import type { LayeringIdea } from '@/data/layering-ideas'
 
@@ -7,15 +9,18 @@ import HistoryButton from '@/components/history-button.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
+import LayeringOrigin from '@/components/layering-origin.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 
-defineProps<{
+const { readonly = false, shown } = defineProps<{
   canRedo: boolean
   canUndo: boolean
   ideas: readonly LayeringIdea[]
   layers: Layers
+  /** Only shows the layers, without the means to change their colours. */
+  readonly?: boolean
   /** The layers to draw: the ones worn, or what is being tried on. */
-  shown: { layers: Layers; open: number; trying: Trying }
+  shown: { layers: Layers; open: number; origin: null | Origin; trying: Trying }
   start: Color | null
 }>()
 
@@ -25,12 +30,23 @@ const emit = defineEmits<{
   more: []
   redo: []
   remove: [index: number]
+  restore: []
   select: [index: number]
   undo: []
   wear: [idea: number]
 }>()
 
 const { dragged } = useLayerDrag()
+
+const linings = computed(() => shown.origin?.robes.map(({ lining }) => lining?.color ?? null))
+
+const hint = computed(() => {
+  if (dragged.value) {
+    return 'Drop it on a layer, below or on the collar.'
+  }
+
+  return readonly ? 'Your own colours.' : 'Open a layer, then try colours from the cloth.'
+})
 </script>
 
 <template>
@@ -40,31 +56,37 @@ const { dragged } = useLayerDrag()
       <HistoryButton kind="undo" :disabled="!canUndo" @click="emit('undo')" />
       <HistoryButton kind="redo" :disabled="!canRedo" @click="emit('redo')" />
     </div>
-    <p class="hint">
-      {{
-        dragged
-          ? 'Drop it on a layer, below or on the collar.'
-          : 'Open a layer, then try colours from the cloth.'
-      }}
-    </p>
+    <LayeringOrigin
+      v-if="shown.origin && !dragged"
+      class="origin"
+      :origin="shown.origin"
+      :trying="shown.trying === 'layering'"
+      @restore="emit('restore')"
+    />
+    <p v-else class="hint" :class="{ origin: shown.origin }">{{ hint }}</p>
 
     <KimonoCollar
       class="collar"
+      :class="{ readonly }"
       :layers="shown.layers"
-      :open="shown.open"
+      :linings="linings"
+      :open="readonly ? undefined : shown.open"
       @drop="emit('drop', $event)"
-      @select="emit('select', $event)"
+      @select="!readonly && emit('select', $event)"
     />
     <LayerList
       class="list"
       :layers="shown.layers"
       :open="shown.open"
+      :readonly="readonly"
+      :robes="shown.origin?.robes"
       :trying="shown.trying"
       @drop="emit('drop', $event)"
       @remove="emit('remove', $event)"
       @select="emit('select', $event)"
     />
     <LayeringIdeas
+      v-if="!readonly"
       class="ideas"
       :ideas="ideas"
       :layers="layers"
@@ -103,9 +125,19 @@ h2 {
   color: #5b5750;
 }
 
+.hint.origin,
+.origin {
+  min-height: 2.75rem;
+  margin: 0 0 0.375rem;
+}
+
 .collar {
   width: 100%;
   cursor: pointer;
+
+  &.readonly {
+    cursor: default;
+  }
 }
 
 .list {

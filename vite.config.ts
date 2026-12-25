@@ -11,10 +11,12 @@ export default defineConfig({
   // Vue DevTools injects its own UI: keep it out of tests (Storybook drops it in .storybook/main.ts).
   plugins: [
     vueRouter({
-      // One page for both addresses: opening a colour must not recreate the view, which would
-      // lose the open layer, the undo history and the scroll position.
+      // One page for all addresses: opening a colour or a layering must not recreate the view,
+      // which would lose the open layer, the undo history and the scroll position.
       beforeWriteFiles: (root) => {
         root.insert('/color/:hepburn', srcFile('pages/index.vue')).name = '/color/[hepburn]'
+        root.insert('/layerings', srcFile('pages/index.vue')).name = '/layerings'
+        root.insert('/layerings/:id', srcFile('pages/index.vue')).name = '/layerings/[id]'
       },
     }),
     vue(),

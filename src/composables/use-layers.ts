@@ -3,32 +3,86 @@ import { computed, ref, shallowRef } from 'vue'
 
 import { type Dragged, useLayerDrag } from '@/composables/use-layer-drag'
 import { type Color, findColorByHepburn } from '@/data/colors'
+import {
+  findLayering,
+  type HistoricalLayering,
+  type LayeringRef,
+  type Robe,
+  robesOf,
+  versionOf,
+} from '@/data/historical-layerings'
 import { LAYER_COUNT, layeringIdeas } from '@/data/layering-ideas'
 
 export type Layers = readonly (Color | null)[]
 
-/** What is only being tried on: a colour in the open layer (or held over it), or a whole idea. */
-export type Trying = 'colour' | 'idea' | null
+/** What is only being tried on: a colour in the open layer (or held over it), or a whole layering. */
+export type Trying = 'colour' | 'idea' | 'layering' | null
 
-type Step = { layers: Layers; open: number }
+type Step = { layers: Layers; open: number; origin: LayeringRef | null }
+
+/** The historical layering that the layers come from. */
+export type Origin = {
+  /** How many layers no longer have the colour that the text gives. */
+  changed: number
+  layering: HistoricalLayering
+  ref: LayeringRef
+  robes: readonly Robe[]
+}
 
 const DEFAULT_LAYERS = ['kokiiro', 'kurenai', "choushun'iro", 'sekichikuiro']
 const DEFAULT_OPEN = 1
 const HISTORY_LENGTH = 50
 
 const same = (a: Layers, b: Layers) =>
-  a.every((color, index) => color?.hepburn === b[index]?.hepburn)
+  a.length === b.length && a.every((color, index) => color?.hepburn === b[index]?.hepburn)
+
+const sameRef = (a: LayeringRef | null, b: LayeringRef | null) =>
+  a?.id === b?.id && a?.text === b?.text
+
+const sameStep = (a: Step, b: Step) => same(a.layers, b.layers) && sameRef(a.origin, b.origin)
+
+const originOf = ({ layers, origin: ref }: Step): null | Origin => {
+  const layering = ref && findLayering(ref.id)
+
+  if (!layering) {
+    return null
+  }
+
+  const robes = robesOf(versionOf(layering, ref.text))
+
+  return {
+    changed: robes.filter(({ color }, index) => color.hepburn !== layers[index]?.hepburn).length,
+    layering,
+    ref,
+    robes,
+  }
+}
+
+const stepOfLayering = (origin: LayeringRef): null | Step => {
+  const layering = findLayering(origin.id)
+
+  return layering
+    ? {
+        layers: robesOf(versionOf(layering, origin.text)).map(({ color }) => color),
+        open: 0,
+        origin,
+      }
+    : null
+}
 
 /**
- * The four layers of the collar, outer collar first, kept between visits. An empty layer is
- * `null`. One layer is open: colours are tried on it, then kept, and ideas start from its
- * colour.
+ * The layers of the collar, outer collar first, kept between visits: four for one's own colours,
+ * as many as the text says for a historical layering. An empty layer is `null`. One layer is
+ * open: colours are tried on it, then kept, and ideas start from its colour.
  */
 export const useLayers = () => {
   const stored = useLocalStorage<(null | string)[]>('kasane:layers', () => [...DEFAULT_LAYERS])
+  const origin = useLocalStorage<LayeringRef | null>('kasane:origin', null, {
+    serializer: { read: JSON.parse, write: JSON.stringify },
+  })
 
   const layers = computed<Layers>(() =>
-    Array.from({ length: LAYER_COUNT }, (_, index) => {
+    Array.from({ length: Math.max(LAYER_COUNT, stored.value.length) }, (_, index) => {
       const hepburn = stored.value[index]
 
       return (hepburn && findColorByHepburn(hepburn)) || null
@@ -49,18 +103,25 @@ export const useLayers = () => {
 
   const triedColor = shallowRef<Color | null>(null)
   const triedIdea = ref<null | number>(null)
+  const triedLayering = shallowRef<LayeringRef | null>(null)
 
   const show = (step: Step) => {
     stored.value = step.layers.map((color) => color?.hepburn ?? null)
     open.value = step.open
+    origin.value = step.origin
     triedColor.value = null
     triedIdea.value = null
+    triedLayering.value = null
   }
 
-  const current = (): Step => ({ layers: layers.value, open: open.value })
+  const current = (): Step => ({
+    layers: layers.value,
+    open: open.value,
+    origin: origin.value,
+  })
 
   const commit = (step: Step) => {
-    if (!same(step.layers, layers.value)) {
+    if (!sameStep(step, current())) {
       past.value = [...past.value, current()].slice(-HISTORY_LENGTH)
       future.value = []
     }
@@ -96,9 +157,14 @@ export const useLayers = () => {
     return next
   }
 
-  /** A colour already worn moves from its layer; a new one replaces the colour there. */
+  /**
+   * A colour already worn moves from its layer; a new one replaces the colour there. Historical
+   * layerings wear a colour several times: there, it always replaces.
+   */
   const withColor = (color: Color, index: number) => {
-    const from = layers.value.findIndex((layer) => layer?.hepburn === color.hepburn)
+    const from = origin.value
+      ? -1
+      : layers.value.findIndex((layer) => layer?.hepburn === color.hepburn)
 
     return from < 0
       ? layers.value.map((layer, place) => (place === index ? color : layer))
@@ -109,16 +175,17 @@ export const useLayers = () => {
     const next = ideas.value[idea]?.layers ?? layers.value
 
     // The open layer follows its colour, which an idea may wear further out or further in.
-    return { layers: next, open: next.findIndex((color) => color === start.value) }
+    return { layers: next, open: next.findIndex((color) => color === start.value), origin: null }
   }
 
   const stepOfDrop = (item: Dragged, index: number): Step => ({
     layers: item.kind === 'colour' ? withColor(item.color, index) : moved(item.index, index),
     open: index,
+    origin: origin.value,
   })
 
   /** What the collar shows: the layers, or what is being tried on. */
-  const shown = computed<Step & { trying: Trying }>(() => {
+  const shownStep = computed<Step & { trying: Trying }>(() => {
     // While something is dragged, only the layer under it changes, to what a drop would give.
     if (dragged.value) {
       const step = over.value === null ? current() : stepOfDrop(dragged.value, over.value)
@@ -128,8 +195,8 @@ export const useLayers = () => {
 
     if (triedColor.value && triedColor.value.hepburn !== start.value?.hepburn) {
       return {
+        ...current(),
         layers: withColor(triedColor.value, open.value),
-        open: open.value,
         trying: 'colour',
       }
     }
@@ -142,8 +209,21 @@ export const useLayers = () => {
       }
     }
 
+    const layering = triedLayering.value && stepOfLayering(triedLayering.value)
+
+    if (layering && !sameStep(layering, current())) {
+      return { ...layering, trying: 'layering' }
+    }
+
     return { ...current(), trying: null }
   })
+
+  const shown = computed(() => ({
+    layers: shownStep.value.layers,
+    open: shownStep.value.open,
+    origin: originOf(shownStep.value),
+    trying: shownStep.value.trying,
+  }))
 
   const select = (index: number) => {
     open.value = index
@@ -151,7 +231,7 @@ export const useLayers = () => {
   }
 
   const place = (color: Color, index = open.value) => {
-    commit({ layers: withColor(color, index), open: index })
+    commit({ layers: withColor(color, index), open: index, origin: origin.value })
     turn.value = 0
   }
 
@@ -166,7 +246,16 @@ export const useLayers = () => {
     commit({
       layers: layers.value.map((color, layer) => (layer === index ? null : color)),
       open: index,
+      origin: origin.value,
     })
+  }
+
+  const wearLayering = (ref: LayeringRef) => {
+    const step = stepOfLayering(ref)
+
+    if (step) {
+      commit(step)
+    }
   }
 
   return {
@@ -178,6 +267,7 @@ export const useLayers = () => {
     moreIdeas: () => {
       turn.value += 1
     },
+    origin: computed(() => originOf(current())),
     place,
     redo: () => travel(future, past),
     remove,
@@ -190,7 +280,11 @@ export const useLayers = () => {
     tryIdea: (idea: null | number) => {
       triedIdea.value = idea
     },
+    tryLayering: (ref: LayeringRef | null) => {
+      triedLayering.value = ref
+    },
     undo: () => travel(past, future),
     wear: (idea: number) => commit(stepOf(idea)),
+    wearLayering,
   }
 }

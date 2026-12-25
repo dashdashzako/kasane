@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type Color, colors, findColorByHepburn } from '@/data/colors'
+import { findLayering } from '@/data/historical-layerings'
 import router from '@/router'
 import { mockMatchMedia } from '@/test-setup'
 
@@ -16,7 +17,7 @@ const renderView = (props: InstanceType<typeof KasaneView>['$props'] = {}) => {
   // Looking up roles among the hundreds of links of the cloth takes seconds: stay in the panel.
   return {
     ...result,
-    panel: within(result.container.querySelector('aside, section') as HTMLElement),
+    panel: within(result.container.querySelector('aside, .sheet') as HTMLElement),
   }
 }
 
@@ -36,7 +37,8 @@ describe('<kasane-view>', () => {
     const { getAllByRole, getByRole, queryByRole } = renderView()
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(getAllByRole('link')).toHaveLength(colors.length)
+    // The two links of the header come first.
+    expect(getAllByRole('link')).toHaveLength(colors.length + 2)
     expect(getByRole('heading', { level: 2, name: 'Your layering' })).not.toBeNull()
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()
   })
@@ -230,5 +232,84 @@ describe('<kasane-view>', () => {
     await fireEvent.click(getByRole('button', { name: 'Reds' }))
 
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  describe('with the historical layerings', () => {
+    const today = new Date(2026, 11, 25)
+    const YAMABUKI = 'Kimono collar layering 杏色, 杏色, 杏色, 杏色, 杏色, 常磐色'
+
+    it('tries the hovered layering, wears it on click, and restores it once changed', async () => {
+      const { container, getByRole, panel, rerender } = renderView({ tab: 'layerings', today })
+      const tile = getByRole('button', { name: /^花山吹/ })
+      const before = collarOf(panel)
+
+      expect(hintOf(container)).toContain('Hover a layering')
+
+      await fireEvent.pointerEnter(tile)
+
+      expect(hintOf(container)).toContain('Hana yamabuki · Kerria in flower')
+      expect(panel.getByText('Trying it on')).not.toBeNull()
+      expect(collarOf(panel)).toBe(YAMABUKI)
+
+      await fireEvent.pointerLeave(tile)
+
+      expect(collarOf(panel)).toBe(before)
+
+      await fireEvent.click(tile)
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+      expect(tile.getAttribute('aria-pressed')).toBe('true')
+
+      await rerender({ tab: 'colours' })
+      await fireEvent.click(linkTo('aiiro'))
+
+      expect(panel.getByText('1 layer changed')).not.toBeNull()
+
+      await fireEvent.click(panel.getByRole('button', { name: 'Restore' }))
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+    })
+
+    it('tries the layering whose details are open, even after an undo', async () => {
+      const { getByRole, panel } = renderView({
+        layering: findLayering('hana-yamabuki'),
+        tab: 'layerings',
+        today,
+      })
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+
+      await fireEvent.click(getByRole('button', { name: 'Wear it' }))
+
+      expect(panel.queryByText('Trying it on')).toBeNull()
+
+      await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
+
+      expect(panel.getByText('Trying it on')).not.toBeNull()
+      expect(collarOf(panel)).toBe(YAMABUKI)
+    })
+
+    it('lists one season at a time on phones, and wears on tap', async () => {
+      const { container, getByRole, queryByRole } = renderView({
+        layout: 'phone',
+        tab: 'layerings',
+        today,
+      })
+      const sheet = within(container.querySelector('.sheet') as HTMLElement)
+
+      expect(sheet.getByText('Your own colours')).not.toBeNull()
+      expect(queryByRole('button', { name: /^菊の御衣/ })).toBeNull()
+
+      await fireEvent.click(getByRole('button', { name: '十月 From the tenth month' }))
+      const row = getByRole('button', { name: /^菊の御衣/ })
+      await fireEvent.pointerEnter(row)
+
+      expect(sheet.getByText('Your own colours')).not.toBeNull()
+
+      await fireEvent.click(row)
+
+      expect(sheet.getByText('Kiku no onzo')).not.toBeNull()
+      expect(sheet.getByRole('img').getAttribute('aria-label')?.split(', ')).toHaveLength(9)
+    })
   })
 })

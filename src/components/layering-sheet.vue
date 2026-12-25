@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-import type { Layers } from '@/composables/use-layers'
+import type { Layers, Origin } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
 import type { LayeringIdea } from '@/data/layering-ideas'
 
@@ -10,18 +10,31 @@ import HistoryButton from '@/components/history-button.vue'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
+import LayeringOrigin from '@/components/layering-origin.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 
-defineProps<{
+const { origin = null, readonly = false } = defineProps<{
   canUndo: boolean
   ideas: readonly LayeringIdea[]
   layers: Layers
   /** The layer that colours go into, counted from 0. */
   open: number
+  /** The historical layering that the layers come from. */
+  origin?: null | Origin
+  /** Only shows the collar and its name, beside the historical layerings. */
+  readonly?: boolean
   start: Color | null
 }>()
 
-const emit = defineEmits<{ more: []; select: [index: number]; undo: []; wear: [idea: number] }>()
+const emit = defineEmits<{
+  more: []
+  restore: []
+  select: [index: number]
+  undo: []
+  wear: [idea: number]
+}>()
+
+const linings = computed(() => origin?.robes.map(({ lining }) => lining?.color ?? null))
 
 // Short screens keep their room for the colours, until the ideas are asked for.
 const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
@@ -30,18 +43,34 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
 <template>
   <section class="sheet" aria-labelledby="layering-title">
     <VisuallyHidden><h2 id="layering-title">Your layering</h2></VisuallyHidden>
+    <LayeringOrigin
+      v-if="origin && !readonly"
+      class="origin"
+      :origin="origin"
+      @restore="emit('restore')"
+    />
     <div class="body">
       <KimonoCollar
         class="collar"
         :depth="122"
         :height="150"
         :layers="layers"
-        :open="open"
+        :linings="linings"
+        :open="readonly ? undefined : open"
         :step="28"
         :width="150"
-        @select="emit('select', $event)"
+        @select="!readonly && emit('select', $event)"
       />
+      <div v-if="readonly" class="worn">
+        <LayeringOrigin v-if="origin" :origin="origin" @restore="emit('restore')" />
+        <template v-else>
+          <p>Your own colours</p>
+          <p class="hint">Tap a layering to wear it</p>
+        </template>
+        <HistoryButton class="undo" kind="undo" :disabled="!canUndo" @click="emit('undo')" />
+      </div>
       <LayerList
+        v-else
         class="list"
         compact
         :layers="layers"
@@ -50,6 +79,7 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
       />
     </div>
     <LayeringIdeas
+      v-if="!readonly"
       v-model:expanded="expanded"
       class="ideas"
       collapsible
@@ -82,16 +112,39 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
   gap: 0.75rem;
 }
 
+/* Lists of more than four layers scroll, to leave room for the colours. */
+.list {
+  flex: 1 1 13.375rem;
+  overflow-y: auto;
+  min-width: 0;
+  max-height: 13.5rem;
+}
+
+.worn {
+  display: flex;
+  flex: 1 1 13.375rem;
+  flex-direction: column;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+
+  .hint {
+    font-size: 0.8125rem;
+    color: #5b5750;
+  }
+
+  .undo {
+    align-self: flex-end;
+  }
+}
+
 /* A square as tall as the list, that shrinks first when the names and codes need the room. */
 .collar {
   flex: 0 1000 11.5rem;
   min-width: 6rem;
   aspect-ratio: 1;
-}
-
-.list {
-  flex: 1 1 13.375rem;
-  min-width: 0;
 }
 
 .ideas {

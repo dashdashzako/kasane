@@ -169,4 +169,79 @@ describe('useLayers', () => {
 
     expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", null])
   })
+
+  describe('with a historical layering', () => {
+    const yamabuki = { id: 'hana-yamabuki', text: 'masasuke' } as const
+    const WORN = [...Array<string>(5).fill('anzuiro'), 'tokiwairo']
+
+    it('tries it on, then wears all its layers', () => {
+      const { layers, origin, shown, tryLayering, wearLayering } = useLayers()
+
+      tryLayering(yamabuki)
+
+      expect(slugs(shown.value.layers)).toEqual(WORN)
+      expect(shown.value).toMatchObject({ open: 0, trying: 'layering' })
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+      expect(origin.value).toBeNull()
+
+      wearLayering(yamabuki)
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(shown.value.trying).toBeNull()
+      expect(origin.value).toMatchObject({ changed: 0, ref: yamabuki })
+    })
+
+    it('ignores one that does not exist', () => {
+      const { layers, wearLayering } = useLayers()
+
+      wearLayering({ id: 'gone', text: 'masasuke' })
+
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+    })
+
+    it('repeats a colour instead of moving it, and counts the changes', () => {
+      const { layers, origin, place, select, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      select(1)
+      place(color('tokiwairo'))
+
+      expect(slugs(layers.value)).toEqual([WORN[0], 'tokiwairo', ...WORN.slice(2)])
+      expect(origin.value?.changed).toBe(1)
+
+      wearLayering(yamabuki)
+
+      expect(origin.value?.changed).toBe(0)
+    })
+
+    it("goes back to four layers of one's own with an idea, and undoes it", () => {
+      const { layers, origin, undo, wear, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      wear(0)
+
+      expect(layers.value).toHaveLength(4)
+      expect(origin.value).toBeNull()
+
+      undo()
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(origin.value?.ref).toEqual(yamabuki)
+
+      undo()
+
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+      expect(origin.value).toBeNull()
+    })
+
+    it('keeps it between visits', async () => {
+      useLayers().wearLayering(yamabuki)
+      await nextTick()
+
+      const { layers, origin } = useLayers()
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(origin.value?.ref).toEqual(yamabuki)
+    })
+  })
 })

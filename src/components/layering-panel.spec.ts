@@ -15,7 +15,7 @@ const props = {
   canUndo: true,
   ideas: layeringIdeas(color('kurenai')),
   layers,
-  shown: { layers: tried, open: 1, trying: 'colour' as const },
+  shown: { layers: tried, open: 1, origin: null, trying: 'colour' as const },
   start: color('kurenai'),
 }
 
