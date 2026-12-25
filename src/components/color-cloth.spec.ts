@@ -37,7 +37,7 @@ describe('<color-cloth>', () => {
     const { container, emitted, getByRole } = renderCloth()
     const link = getByRole('link', { name: '藍色 あいいろ' })
 
-    await fireEvent.pointerEnter(link.parentElement as Element)
+    await fireEvent.pointerMove(link.parentElement as Element)
     await fireEvent.pointerLeave(container.querySelector('.cloth') as Element)
     await fireEvent.focusIn(link)
     await fireEvent.focusOut(link)

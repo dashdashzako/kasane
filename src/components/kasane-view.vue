@@ -43,13 +43,15 @@ const {
   undo,
   wear,
 } = useLayers()
-const { take } = useLayerDrag()
+const { dragged, leave, take } = useLayerDrag()
 
 const family = ref<null | number>(null)
 const previewed = ref<Color | null>(null)
 
-/** The header names the colour under the pointer, else the one the address points to. */
-const named = computed(() => previewed.value ?? selected)
+/** The header names the colour dragged or under the pointer, else the one of the address. */
+const named = computed(() =>
+  dragged.value?.kind === 'colour' ? dragged.value.color : (previewed.value ?? selected),
+)
 
 const worn = computed(() => layers.value.flatMap((color) => (color ? [color.hepburn] : [])))
 
@@ -92,7 +94,7 @@ watchEffect(
 </script>
 
 <template>
-  <div class="kasane" :class="{ phone: isPhone }">
+  <div class="kasane" :class="{ phone: isPhone }" @dragover="leave">
     <header>
       <h1>
         <ruby>襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>

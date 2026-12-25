@@ -1,14 +1,13 @@
 import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, shallowRef } from 'vue'
 
-import type { Dragged } from '@/composables/use-layer-drag'
-
+import { type Dragged, useLayerDrag } from '@/composables/use-layer-drag'
 import { type Color, findColorByHepburn } from '@/data/colors'
 import { LAYER_COUNT, layeringIdeas } from '@/data/layering-ideas'
 
 export type Layers = readonly (Color | null)[]
 
-/** What is only being tried on: one colour in the open layer, or a whole idea. */
+/** What is only being tried on: a colour in the open layer (or held over it), or a whole idea. */
 export type Trying = 'colour' | 'idea' | null
 
 type Step = { layers: Layers; open: number }
@@ -45,6 +44,8 @@ export const useLayers = () => {
   const turn = ref(0)
   const start = computed(() => layers.value[open.value] ?? null)
   const ideas = computed(() => (start.value ? layeringIdeas(start.value, turn.value) : []))
+
+  const { dragged, over } = useLayerDrag()
 
   const triedColor = shallowRef<Color | null>(null)
   const triedIdea = ref<null | number>(null)
@@ -98,8 +99,29 @@ export const useLayers = () => {
     return { layers: next, open: next.findIndex((color) => color === start.value) }
   }
 
+  /** Dropping a layer on another one swaps them. */
+  const stepOfDrop = (item: Dragged, index: number): Step => {
+    if (item.kind === 'colour') {
+      return { layers: withColor(item.color, index), open: index }
+    }
+
+    const next = [...layers.value]
+
+    next[index] = layers.value[item.index] ?? null
+    next[item.index] = layers.value[index] ?? null
+
+    return { layers: next, open: index }
+  }
+
   /** What the collar shows: the layers, or what is being tried on. */
   const shown = computed<Step & { trying: Trying }>(() => {
+    // While something is dragged, only the layer under it changes, to what a drop would give.
+    if (dragged.value) {
+      const step = over.value === null ? current() : stepOfDrop(dragged.value, over.value)
+
+      return { ...step, trying: same(step.layers, layers.value) ? null : 'colour' }
+    }
+
     if (triedColor.value && triedColor.value.hepburn !== start.value?.hepburn) {
       return {
         layers: withColor(triedColor.value, open.value),
@@ -129,19 +151,10 @@ export const useLayers = () => {
     turn.value = 0
   }
 
-  const swap = (from: number, to: number) => {
-    const next = [...layers.value]
-
-    next[to] = layers.value[from] ?? null
-    next[from] = layers.value[to] ?? null
-    commit({ layers: next, open: to })
-  }
-
   const drop = (item: Dragged | null, index: number) => {
-    if (item?.kind === 'colour') {
-      place(item.color, index)
-    } else if (item) {
-      swap(item.index, index)
+    if (item) {
+      commit(stepOfDrop(item, index))
+      turn.value = 0
     }
   }
 

@@ -22,11 +22,18 @@ const {
 
 const emit = defineEmits<{
   place: [color: Color]
-  /** The colour under the pointer or keyboard focus, `null` once it leaves. */
+  /**
+   * The colour under the pointer or keyboard focus, `null` once it leaves. It follows moves
+   * rather than entries: after a drop, Chrome enters again the place where the drag began.
+   */
   preview: [color: Color | null]
 }>()
 
-const { end, start } = useLayerDrag()
+const { dragged, end, start } = useLayerDrag()
+
+const lifted = computed(() =>
+  dragged.value?.kind === 'colour' ? dragged.value.color.hepburn : undefined,
+)
 
 /** Colours are links, so a click that opens a tab or a window does only that. */
 const onClick = (event: MouseEvent, color: Color) => {
@@ -64,20 +71,25 @@ const rows = computed(() =>
         <li
           v-for="color in row.colors"
           :key="color.hepburn"
-          :class="{ selected: color.hepburn === selected, worn: worn.includes(color.hepburn) }"
+          :class="{
+            lifted: color.hepburn === lifted,
+            selected: color.hepburn === selected,
+            worn: worn.includes(color.hepburn),
+          }"
           :style="{ '--color': color.hex, '--ink': inkFor(color.hex) }"
           @focusin="emit('preview', color)"
           @focusout="emit('preview', null)"
-          @pointerenter="emit('preview', color)"
+          @pointermove="emit('preview', color)"
         >
           <router-link
             :id="color.hepburn"
             :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
             :aria-label="orientation === 'vertical' ? labelOf(color) : undefined"
             :aria-current="color.hepburn === selected ? 'true' : undefined"
+            :draggable="orientation === 'horizontal' ? false : undefined"
             @click="onClick($event, color)"
             @dragend="end"
-            @dragstart="start($event, { color, kind: 'colour' })"
+            @dragstart="start($event, { color, kind: 'colour' }, color.hex)"
           >
             <template v-if="orientation === 'horizontal'">
               <span class="kanji">{{ color.kanji }}</span>
@@ -160,7 +172,9 @@ a {
     height: 100%;
   }
 
-  li:hover a,
+  /* Browsers leave a stripe hovered while another one is dragged. */
+  &:not(:has(.lifted)) li:hover a,
+  .lifted a,
   .selected:not(.worn) a {
     box-shadow: inset 0 0 0 2px var(--ink);
   }

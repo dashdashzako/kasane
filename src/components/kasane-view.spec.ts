@@ -33,7 +33,7 @@ describe('<kasane-view>', () => {
   it('names the colour under the pointer in the header', async () => {
     const { getByRole, getByText } = renderView()
 
-    await fireEvent.pointerEnter(
+    await fireEvent.pointerMove(
       getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
     )
 
@@ -45,7 +45,7 @@ describe('<kasane-view>', () => {
 
     expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
 
-    await fireEvent.pointerEnter(
+    await fireEvent.pointerMove(
       getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
     )
 
@@ -68,7 +68,7 @@ describe('<kasane-view>', () => {
     const cloth = container.querySelector('.cloth .cloth') as Element
 
     await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
-    await fireEvent.pointerEnter(link.parentElement as Element)
+    await fireEvent.pointerMove(link.parentElement as Element)
 
     expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
 
@@ -118,6 +118,31 @@ describe('<kasane-view>', () => {
     expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
   })
 
+  it('shows what a drop would give while a colour is held over a layer', async () => {
+    const { getByRole, getByText } = renderView()
+    const link = getByRole('link', { name: '藍色 あいいろ' })
+    const row = within(getByRole('complementary')).getAllByRole('listitem')[3] as Element
+    const before = collarOf(getByRole)
+
+    await fireEvent.dragStart(link)
+
+    expect(getByText('Drop it on a layer, below or on the collar.')).not.toBeNull()
+    expect(collarOf(getByRole)).toBe(before)
+
+    await fireEvent.dragOver(row)
+
+    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
+
+    await fireEvent.dragOver(getByRole('navigation', { name: 'Colours' }))
+
+    expect(collarOf(getByRole)).toBe(before)
+
+    await fireEvent.dragOver(row)
+    await fireEvent.dragEnd(link)
+
+    expect(collarOf(getByRole)).toBe(before)
+  })
+
   it('stacks bands above the layers on phones, filtered by family', async () => {
     mockMatchMedia({ narrow: true })
 
@@ -147,7 +172,7 @@ describe('<kasane-view>', () => {
     const link = getByRole('link', { name: /^藍色/ })
 
     await fireEvent.click(getByRole('button', { name: /^Layer 1/ }))
-    await fireEvent.pointerEnter(link.parentElement as Element)
+    await fireEvent.pointerMove(link.parentElement as Element)
 
     expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
 

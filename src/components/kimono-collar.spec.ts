@@ -87,6 +87,18 @@ describe('<kimono-collar>', () => {
     expect(emitted('drop')).toEqual([[1]])
   })
 
+  it('does not take drops when decorative', async () => {
+    const { container } = render(KimonoCollar, { props: { decorative: true, layers } })
+    const { end, over, start } = useLayerDrag()
+
+    start(new Event('dragstart') as DragEvent, { index: 0, kind: 'layer' })
+    await fireEvent.dragOver(bandsOf(container)[1] as Element)
+
+    expect(over.value).toBeNull()
+
+    end()
+  })
+
   it('stays silent when decorative', () => {
     const { container, queryByRole } = render(KimonoCollar, { props: { decorative: true, layers } })
 

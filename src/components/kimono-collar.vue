@@ -33,6 +33,13 @@ const emit = defineEmits<{ drop: [index: number]; select: [index: number] }>()
 
 const { allow } = useLayerDrag()
 
+const onDragOver = (event: DragEvent, index: number) => {
+  // The small collars of the ideas take no drops.
+  if (!decorative) {
+    allow(event, index)
+  }
+}
+
 /** Each inner layer is the same V, shifted up: only a band of it shows inside the outer one. */
 const bandOf = (index: number) => {
   const middle = width / 2
@@ -104,7 +111,7 @@ const label = computed(() => {
       :points="band.points"
       :fill="band.fill"
       @click="emit('select', index)"
-      @dragover="allow"
+      @dragover="onDragOver($event, index)"
       @drop.prevent="emit('drop', index)"
     />
     <circle v-if="mark" class="mark" :cx="width / 2" :cy="mark.y" r="3" :fill="mark.fill" />

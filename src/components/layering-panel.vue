@@ -6,6 +6,7 @@ import type { LayeringIdea } from '@/data/layering-ideas'
 import KimonoCollar from '@/components/kimono-collar.vue'
 import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
+import { useLayerDrag } from '@/composables/use-layer-drag'
 
 defineProps<{
   canRedo: boolean
@@ -27,6 +28,8 @@ const emit = defineEmits<{
   undo: []
   wear: [idea: number]
 }>()
+
+const { dragged } = useLayerDrag()
 </script>
 
 <template>
@@ -36,7 +39,13 @@ const emit = defineEmits<{
       <button type="button" class="pill" :disabled="!canUndo" @click="emit('undo')">Undo</button>
       <button type="button" class="pill" :disabled="!canRedo" @click="emit('redo')">Redo</button>
     </div>
-    <p class="hint">Open a layer, then try colours from the cloth.</p>
+    <p class="hint">
+      {{
+        dragged
+          ? 'Drop it on a layer, below or on the collar.'
+          : 'Open a layer, then try colours from the cloth.'
+      }}
+    </p>
 
     <KimonoCollar
       class="collar"

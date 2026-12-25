@@ -71,6 +71,27 @@ describe('<layer-list>', () => {
     expect(useLayerDrag().take()).toEqual({ index: 1, kind: 'layer' })
   })
 
+  it('shows where a dragged layer comes from and where it would go', async () => {
+    const { container, getAllByRole } = render(LayerList, { props: { layers, open: 0 } })
+    const rows = getAllByRole('listitem')
+    const list = container.querySelector('.layers') as Element
+
+    await fireEvent.dragStart(rows[1] as Element)
+
+    expect(list.classList).toContain('receiving')
+    expect(rows[1]?.classList).toContain('lifted')
+
+    await fireEvent.dragOver(rows[2] as Element)
+
+    expect(rows[1]?.classList).not.toContain('lifted')
+    expect(rows[2]?.classList).toContain('over')
+
+    await fireEvent.dragEnd(rows[1] as Element)
+
+    expect(list.classList).not.toContain('receiving')
+    expect(rows[2]?.classList).not.toContain('over')
+  })
+
   it('keeps to kanji and hex codes when compact', () => {
     const { getAllByRole, getByText, queryByRole, queryByText } = render(LayerList, {
       props: { compact: true, layers, open: 0 },

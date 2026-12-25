@@ -27,7 +27,11 @@ const emit = defineEmits<{
   select: [index: number]
 }>()
 
-const { allow, end, start } = useLayerDrag()
+const { allow, dragged, end, over, start } = useLayerDrag()
+
+/** The row a dragged layer comes from, until it is held over a layer: rows then show the swap. */
+const isLifted = (index: number) =>
+  dragged.value?.kind === 'layer' && dragged.value.index === index && over.value === null
 
 const noteOf = (index: number) => {
   if (trying === 'idea' || (trying === 'colour' && index === open)) {
@@ -39,15 +43,15 @@ const noteOf = (index: number) => {
 </script>
 
 <template>
-  <ol class="layers" :class="{ compact }">
+  <ol class="layers" :class="{ compact, receiving: !compact && dragged }">
     <li
       v-for="(color, index) in layers"
       :key="index"
-      :class="{ open: index === open }"
+      :class="{ lifted: isLifted(index), open: index === open, over: index === over }"
       :draggable="!compact"
       @dragend="end"
-      @dragover="allow"
-      @dragstart="start($event, { index, kind: 'layer' })"
+      @dragover="!compact && allow($event, index)"
+      @dragstart="start($event, { index, kind: 'layer' }, color?.hex)"
       @drop.prevent="emit('drop', index)"
     >
       <button
@@ -121,6 +125,20 @@ li {
   &.open {
     background-color: #efe9dc;
     box-shadow: none;
+  }
+}
+
+/* While something is dragged, every row shows that it takes drops. */
+.receiving li {
+  outline: 1px dashed #b5ad9e;
+  outline-offset: -1px;
+
+  &.over {
+    outline: 1.5px solid #8a8478;
+  }
+
+  &.lifted {
+    opacity: 0.45;
   }
 }
 
