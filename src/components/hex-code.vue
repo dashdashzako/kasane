@@ -51,9 +51,10 @@ button {
   border-inline-width: 0;
 }
 
+/* Between two rows of the layer list, so that it hides neither this code nor the one above. */
 .tip-area {
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% - 0.625rem);
   left: 50%;
   z-index: 1;
 
@@ -63,26 +64,16 @@ button {
 
 .tip {
   display: block;
-  padding: 0.25rem 0.5rem;
+  padding: 0.1875rem 0.5rem;
 
+  border: 1px solid #d8d1c2;
   border-radius: 0.375rem;
-  background-color: #2b2b2b;
-  color: #f5f1e8;
-  font-size: 0.75rem;
+  background-color: #faf7f0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+  color: #5b5750;
+  font-size: 0.6875rem;
   line-height: 1.25;
   white-space: nowrap;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-
-    transform: translateX(-50%);
-    border: 0.25rem solid transparent;
-    border-top-color: #2b2b2b;
-    border-bottom: 0;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
