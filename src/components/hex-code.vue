@@ -51,10 +51,9 @@ button {
   border-inline-width: 0;
 }
 
-/* Between two rows of the layer list, so that it hides neither this code nor the one above. */
 .tip-area {
   position: absolute;
-  bottom: calc(100% - 0.625rem);
+  bottom: calc(100% + 0.1875rem);
   left: 50%;
   z-index: 1;
 
@@ -64,13 +63,15 @@ button {
 
 .tip {
   display: block;
-  padding: 0.0625rem 0.3125rem;
+  padding: 0.25rem 0.625rem;
 
-  border-radius: 0.25rem;
+  border: 1px solid #45423d;
+  border-radius: 0.3125rem;
   background-color: #2b2b2b;
-  color: #f5f1e8;
-  font-size: 0.6875rem;
-  line-height: 1.25;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1rem;
   white-space: nowrap;
 }
 
