@@ -10,11 +10,20 @@ import KasaneView from './kasane-view.vue'
 
 const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
 
-const renderView = (props: InstanceType<typeof KasaneView>['$props'] = {}) =>
-  render(KasaneView, { props, global: { plugins: [router] } })
+const renderView = (props: InstanceType<typeof KasaneView>['$props'] = {}) => {
+  const result = render(KasaneView, { props, global: { plugins: [router] } })
 
-const collarOf = (getByRole: ReturnType<typeof renderView>['getByRole']) =>
-  getByRole('img').getAttribute('aria-label')
+  // Looking up roles among the hundreds of links of the cloth takes seconds: stay in the panel.
+  return {
+    ...result,
+    panel: within(result.container.querySelector('aside, section') as HTMLElement),
+  }
+}
+
+const linkTo = (hepburn: string) => document.getElementById(hepburn) as HTMLElement
+
+const collarOf = (panel: ReturnType<typeof renderView>['panel']) =>
+  panel.getByRole('img').getAttribute('aria-label')
 
 describe('<kasane-view>', () => {
   beforeEach(() => {
@@ -31,23 +40,19 @@ describe('<kasane-view>', () => {
   })
 
   it('names the colour under the pointer in the header', async () => {
-    const { getByRole, getByText } = renderView()
+    const { getByText } = renderView()
 
-    await fireEvent.pointerMove(
-      getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
-    )
+    await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
     expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
   })
 
   it('names the colour of the address until another one is hovered', async () => {
-    const { container, getByRole, getByText } = renderView({ selected: color('akaneiro') })
+    const { container, getByText } = renderView({ selected: color('akaneiro') })
 
     expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
 
-    await fireEvent.pointerMove(
-      getByRole('link', { name: '藍色 あいいろ' }).parentElement as Element,
-    )
+    await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
     expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
 
@@ -57,90 +62,90 @@ describe('<kasane-view>', () => {
   })
 
   it('leaves the layers alone when a colour is opened from its address', () => {
-    const { getByRole } = renderView({ selected: color('aiiro') })
+    const { panel } = renderView({ selected: color('aiiro') })
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
   })
 
   it('tries the hovered colour on the open layer, and keeps it on click', async () => {
-    const { container, getByRole } = renderView()
-    const link = getByRole('link', { name: '藍色 あいいろ' })
+    const { container, panel } = renderView()
+    const link = linkTo('aiiro')
     const cloth = container.querySelector('.cloth .cloth') as Element
 
-    await fireEvent.click(getByRole('button', { name: /^Layer 3/ }))
+    await fireEvent.click(panel.getByRole('button', { name: /^Layer 3/ }))
     await fireEvent.pointerMove(link.parentElement as Element)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
 
     await fireEvent.pointerLeave(cloth)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
 
     await fireEvent.click(link)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 藍色, 石竹色')
   })
 
   it('tries an idea on, wears it, then undoes and redoes it', async () => {
-    const { getByRole } = renderView()
-    const idea = getByRole('button', { name: /^Usuyou/ })
-    const before = collarOf(getByRole)
+    const { panel } = renderView()
+    const idea = panel.getByRole('button', { name: /^Usuyou/ })
+    const before = collarOf(panel)
 
     await fireEvent.pointerEnter(idea)
-    const tried = collarOf(getByRole)
+    const tried = collarOf(panel)
 
     expect(tried).toMatch(/layering 紅, .+, 白$/)
 
     await fireEvent.pointerLeave(idea)
 
-    expect(collarOf(getByRole)).toBe(before)
+    expect(collarOf(panel)).toBe(before)
 
     await fireEvent.click(idea)
 
-    expect(collarOf(getByRole)).toBe(tried)
+    expect(collarOf(panel)).toBe(tried)
 
-    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
 
-    expect(collarOf(getByRole)).toBe(before)
+    expect(collarOf(panel)).toBe(before)
 
-    await fireEvent.click(getByRole('button', { name: 'Redo' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Redo' }))
 
-    expect(collarOf(getByRole)).toBe(tried)
+    expect(collarOf(panel)).toBe(tried)
   })
 
   it('drops a colour of the cloth on any layer', async () => {
-    const { getAllByRole, getByRole } = renderView()
+    const { getAllByRole, panel } = renderView()
 
-    await fireEvent.dragStart(getByRole('link', { name: '藍色 あいいろ' }))
-    await fireEvent.drop(within(getByRole('complementary')).getAllByRole('listitem')[3] as Element)
+    await fireEvent.dragStart(linkTo('aiiro'))
+    await fireEvent.drop(panel.getAllByRole('listitem')[3] as Element)
 
     expect(getAllByRole('complementary')).toHaveLength(1)
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
   })
 
   it('shows what a drop would give while a colour is held over a layer', async () => {
-    const { getByRole, getByText } = renderView()
-    const link = getByRole('link', { name: '藍色 あいいろ' })
-    const row = within(getByRole('complementary')).getAllByRole('listitem')[3] as Element
-    const before = collarOf(getByRole)
+    const { getByRole, getByText, panel } = renderView()
+    const link = linkTo('aiiro')
+    const row = panel.getAllByRole('listitem')[3] as Element
+    const before = collarOf(panel)
 
     await fireEvent.dragStart(link)
 
     expect(getByText('Drop it on a layer, below or on the collar.')).not.toBeNull()
-    expect(collarOf(getByRole)).toBe(before)
+    expect(collarOf(panel)).toBe(before)
 
     await fireEvent.dragOver(row)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 藍色')
 
     await fireEvent.dragOver(getByRole('navigation', { name: 'Colours' }))
 
-    expect(collarOf(getByRole)).toBe(before)
+    expect(collarOf(panel)).toBe(before)
 
     await fireEvent.dragOver(row)
     await fireEvent.dragEnd(link)
 
-    expect(collarOf(getByRole)).toBe(before)
+    expect(collarOf(panel)).toBe(before)
   })
 
   it('stacks bands above the layers on phones, filtered by family', async () => {
@@ -180,21 +185,21 @@ describe('<kasane-view>', () => {
   })
 
   it('puts the tapped colour in the open layer on phones, without trying it first', async () => {
-    const { getByRole } = renderView({ layout: 'phone' })
-    const link = getByRole('link', { name: /^藍色/ })
+    const { panel } = renderView({ layout: 'phone' })
+    const link = linkTo('aiiro')
 
-    await fireEvent.click(getByRole('button', { name: /^Layer 1/ }))
+    await fireEvent.click(panel.getByRole('button', { name: /^Layer 1/ }))
     await fireEvent.pointerMove(link.parentElement as Element)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
 
     await fireEvent.click(link)
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 藍色, 紅, 長春色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 藍色, 紅, 長春色, 石竹色')
 
-    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
 
-    expect(collarOf(getByRole)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
+    expect(collarOf(panel)).toBe('Kimono collar layering 濃色, 紅, 長春色, 石竹色')
   })
 
   it('jumps to the selected colour on first load and moves as little as possible later', async () => {

@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, within } from '@testing-library/vue'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -51,18 +51,20 @@ describe('page', () => {
   })
 
   it('keeps the view, and so the undo history, when a colour is picked', async () => {
-    const { container, getByRole } = await renderAt('/')
+    const { container } = await renderAt('/')
     const view = container.querySelector('.kasane')
+    // Looking up roles among the hundreds of links of the cloth takes seconds: stay in the panel.
+    const panel = within(container.querySelector('aside') as HTMLElement)
 
-    await fireEvent.click(getByRole('link', { name: '藍色 あいいろ' }))
+    await fireEvent.click(document.getElementById('aiiro') as HTMLElement)
     await flushPromises()
 
     expect(router.currentRoute.value.path).toBe('/color/aiiro')
     expect(container.querySelector('.kasane')).toBe(view)
 
-    await fireEvent.click(getByRole('button', { name: 'Undo' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
 
-    expect(getByRole('img').getAttribute('aria-label')).toBe(
+    expect(panel.getByRole('img').getAttribute('aria-label')).toBe(
       'Kimono collar layering 濃色, 紅, 長春色, 石竹色',
     )
   })
