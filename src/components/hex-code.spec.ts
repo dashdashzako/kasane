@@ -45,6 +45,22 @@ describe('<hex-code>', () => {
     )
   })
 
+  it('tells for a moment that the code is copied', async () => {
+    stubClipboard()
+
+    const { findByRole, getByRole } = render(HexCode, {
+      props: { hexCode: '#B7282E', tipDuration: 50 },
+    })
+    const button = await findByRole('button')
+
+    expect(getByRole('status').textContent).toBe('')
+
+    await fireEvent.click(button)
+
+    await vi.waitFor(() => expect(getByRole('status').textContent).toBe('Copied'))
+    await vi.waitFor(() => expect(getByRole('status').textContent).toBe(''))
+  })
+
   it('shows plain text when the clipboard is not supported', () => {
     const { queryByRole, getByText } = render(HexCode, { props: { hexCode: '#B7282E' } })
 

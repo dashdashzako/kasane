@@ -65,9 +65,10 @@ export default mergeConfig(
                 toMatchScreenshot: {
                   comparatorName: 'pixelmatch',
                   comparatorOptions: {
-                    // Anti-aliasing noise tolerance, a real change still fails.
+                    // Anti-aliased pixels are ignored already. A count rather than a ratio: 0.1 % of
+                    // a page is some 690 pixels, enough to miss a restyled button.
                     threshold: 0.1,
-                    allowedMismatchedPixelRatio: 0.001,
+                    allowedMismatchedPixels: 10,
                   },
                 },
               },

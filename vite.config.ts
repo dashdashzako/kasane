@@ -4,14 +4,26 @@ import { defineConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import vueRouter from 'vue-router/vite'
 
+const srcFile = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url))
+
 // https://vite.dev/config/
 export default defineConfig({
   base: process.env.CI ? '/kasane/' : '/',
   // Vue DevTools injects its own UI: keep it out of tests (Storybook drops it in .storybook/main.ts).
-  plugins: [vueRouter(), vue(), !process.env.VITEST && vueDevTools()],
+  plugins: [
+    vueRouter({
+      // One page for both addresses: opening a colour must not recreate the view, which would
+      // lose the open layer, the undo history and the scroll position.
+      beforeWriteFiles: (root) => {
+        root.insert('/color/:hepburn', srcFile('pages/index.vue')).name = '/color/[hepburn]'
+      },
+    }),
+    vue(),
+    !process.env.VITEST && vueDevTools(),
+  ],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@': srcFile(''),
     },
   },
 })
