@@ -41,3 +41,50 @@ body {
   height: 100dvh;
   overflow: hidden;
 }
+
+/*
+ * The small buttons of the panel, all with the same discreet hover. The transparent border keeps
+ * them easy to hit while the background stays small.
+ */
+.quiet {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+
+  padding: 0;
+  border: 0.25rem solid transparent;
+  border-radius: 0.625rem;
+  background: transparent;
+  background-clip: padding-box;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  svg {
+    flex: none;
+    color: #5b5750;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Touch screens would keep the hover after a tap. */
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: rgb(0 0 0 / 5%);
+
+      svg {
+        color: #111;
+      }
+    }
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}

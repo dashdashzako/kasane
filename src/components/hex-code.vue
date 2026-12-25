@@ -9,6 +9,8 @@ const { copy, isSupported } = useClipboard({ source: hexCode })
 <template>
   <button
     v-if="isSupported"
+    type="button"
+    class="quiet"
     @click="copy(hexCode)"
     :aria-label="`Copy ${hexCode} value to clipboard`"
   >
@@ -27,51 +29,11 @@ const { copy, isSupported } = useClipboard({ source: hexCode })
   </template>
 </template>
 
-<style lang="css" scoped>
-svg {
-  @media (prefers-reduced-motion: no-preference) {
-    opacity: 0.6;
-    transition: opacity 0.13s ease;
-  }
-}
-
+<style scoped>
+/* The text gives this one its width, so its background needs no margin on the sides. */
 button {
-  -webkit-appearance: none;
-  border-radius: 0;
-  text-align: inherit;
-  background: none;
-  box-shadow: none;
-  padding: 0.25rem 1rem;
-  cursor: pointer;
-  border: none;
-  color: inherit;
-  font: inherit;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 0.5rem;
-  margin: 0 auto;
-
-  border-radius: 0.25rem;
-  outline-width: 2px;
-  outline-style: solid;
-  outline-color: transparent;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: all 0.13s ease;
-  }
-
-  &:hover,
-  &:focus-visible {
-    background-color: oklch(from var(--color) calc((0.6 - l) * infinity) 0 0 / 0.1);
-    outline-color: oklch(from var(--color) calc((0.6 - l) * infinity) 0 0 / 0.5);
-
-    @media (prefers-reduced-motion: no-preference) {
-      svg {
-        opacity: 1;
-      }
-    }
-  }
+  padding: 0 0.375rem;
+  border-inline-width: 0;
 }
 </style>

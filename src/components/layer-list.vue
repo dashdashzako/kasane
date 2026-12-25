@@ -77,17 +77,11 @@ const noteOf = (index: number) => {
           </span>
         </span>
       </button>
-      <HexCode
-        v-if="color"
-        :key="color.hex"
-        class="hex"
-        :hex-code="color.hex"
-        :style="{ '--color': '#faf7f0' }"
-      />
+      <HexCode v-if="color" :key="color.hex" class="hex" :hex-code="color.hex" />
       <button
         v-if="color && !compact"
         type="button"
-        class="remove"
+        class="quiet"
         :aria-label="`Empty layer ${index + 1}`"
         @click="emit('remove', index)"
       >
@@ -225,7 +219,11 @@ li {
 
 .kanji,
 .muted {
+  /* Hiding the overflow would cut the descenders: leave them room without moving the rows. */
   overflow: hidden;
+  margin-bottom: -0.1875rem;
+  padding-bottom: 0.1875rem;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -244,33 +242,7 @@ li {
 }
 
 .hex {
-  flex: none;
-  min-height: 2.75rem;
-  margin: 0;
-  padding: 0 0.375rem;
-
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-}
-
-.remove {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #5b5750;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background-color: #e6e0d3;
-    color: #111;
-  }
 }
 </style>
