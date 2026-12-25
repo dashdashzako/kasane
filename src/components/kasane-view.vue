@@ -116,8 +116,13 @@ watchEffect(
       <p v-if="!isPhone" class="hint">
         <template v-if="named">
           <span class="swatch" :style="{ backgroundColor: named.hex }" />
-          <span class="kanji">{{ named.kanji }}</span>
-          <span class="text"> {{ named.reading }} · {{ romajiOf(named) }} · {{ named.hex }} </span>
+          <span class="kanji">
+            <ruby
+              >{{ named.kanji }}<rp>(</rp><rt>{{ named.reading }}</rt
+              ><rp>)</rp></ruby
+            >
+          </span>
+          <span class="text">{{ romajiOf(named) }} · {{ named.hex }}</span>
         </template>
         <span v-else class="text"
           >Hover the cloth to try a colour on the open layer, click to keep it</span
@@ -206,7 +211,7 @@ h1 {
   line-height: 1;
 }
 
-rt {
+h1 rt {
   font-size: 0.75rem;
   letter-spacing: 0.3em;
 }
@@ -220,7 +225,8 @@ rt {
 
 .hint {
   display: flex;
-  align-items: center;
+  /* The reading stands above the line that the swatch, the kanji and the text share. */
+  align-items: flex-end;
   gap: 0.5rem;
 
   /*
@@ -229,11 +235,11 @@ rt {
    */
   overflow: hidden;
   flex: 1;
-  align-self: center;
+  align-self: flex-end;
   justify-content: flex-end;
 
   min-width: 0;
-  height: 2rem;
+  height: 2.5rem;
   margin: 0;
   line-height: 1;
 
@@ -253,7 +259,19 @@ rt {
   .kanji {
     flex: none;
     font-size: 1.25rem;
+    white-space: nowrap;
     color: #2b2b2b;
+
+    /* A reading wider than the kanji must not push them apart. */
+    ruby {
+      ruby-align: center;
+    }
+
+    rt {
+      ruby-align: space-around;
+      font-size: 0.625rem;
+      color: #5b5750;
+    }
   }
 
   .text {

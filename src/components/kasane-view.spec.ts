@@ -44,21 +44,21 @@ describe('<kasane-view>', () => {
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
+    expect(getByText(/Aiiro · #165E83/)).not.toBeNull()
   })
 
   it('names the colour of the address until another one is hovered', async () => {
     const { container, getByText } = renderView({ selected: color('akaneiro') })
 
-    expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
+    expect(getByText(/Akaneiro · #B7282E/)).not.toBeNull()
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(getByText(/あいいろ · Aiiro · #165E83/)).not.toBeNull()
+    expect(getByText(/Aiiro · #165E83/)).not.toBeNull()
 
     await fireEvent.pointerLeave(container.querySelector('.cloth .cloth') as Element)
 
-    expect(getByText(/あかねいろ · Akaneiro · #B7282E/)).not.toBeNull()
+    expect(getByText(/Akaneiro · #B7282E/)).not.toBeNull()
   })
 
   it('leaves the layers alone when a colour is opened from its address', () => {
