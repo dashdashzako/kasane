@@ -64,13 +64,11 @@ button {
 
 .tip {
   display: block;
-  padding: 0.1875rem 0.5rem;
+  padding: 0.0625rem 0.3125rem;
 
-  border: 1px solid #d8d1c2;
-  border-radius: 0.375rem;
-  background-color: #faf7f0;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
-  color: #5b5750;
+  border-radius: 0.25rem;
+  background-color: #2b2b2b;
+  color: #f5f1e8;
   font-size: 0.6875rem;
   line-height: 1.25;
   white-space: nowrap;
