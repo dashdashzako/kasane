@@ -32,12 +32,12 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
     <div class="body">
       <KimonoCollar
         class="collar"
-        :depth="116"
-        :height="184"
+        :depth="122"
+        :height="150"
         :layers="layers"
         :open="open"
-        :step="27"
-        :width="132"
+        :step="28"
+        :width="150"
         @select="emit('select', $event)"
       />
       <LayerList
@@ -77,17 +77,19 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
 
 .body {
   display: flex;
+  align-items: center;
   gap: 0.75rem;
 }
 
+/* A square as tall as the list, that shrinks first when the names and codes need the room. */
 .collar {
-  flex: none;
-  width: 8.25rem;
-  height: 11.5rem;
+  flex: 0 1000 11.5rem;
+  min-width: 6rem;
+  aspect-ratio: 1;
 }
 
 .list {
-  flex: 1;
+  flex: 1 1 13.375rem;
   min-width: 0;
 }
 
