@@ -28,6 +28,16 @@ export const Hovered: Story = {
   },
 }
 
+export const Copied: Story = {
+  args: { tipDuration: 60_000 },
+  decorators: [() => ({ template: '<div style="padding: 2rem"><story /></div>' })],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button'))
+
+    await expect(await canvas.findByText('Copied')).toBeVisible()
+  },
+}
+
 export const Focused: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab()
