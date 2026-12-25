@@ -159,6 +159,18 @@ describe('<kasane-view>', () => {
     expect(links.map(({ id }) => id)).toContain('aiiro')
   })
 
+  it('goes back to the top when another family is shown on phones', async () => {
+    mockMatchMedia({ narrow: true })
+
+    const { getByRole } = renderView()
+    const cloth = getByRole('navigation', { name: 'Colours' })
+
+    cloth.scrollTop = 300
+    await fireEvent.click(getByRole('button', { name: 'Blues' }))
+
+    expect(cloth.scrollTop).toBe(0)
+  })
+
   it('can be forced into either layout', () => {
     mockMatchMedia({ narrow: true })
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { computed, ref, watchEffect } from 'vue'
+import { computed, ref, useTemplateRef, watch, watchEffect } from 'vue'
 
 import type { Color } from '@/data/colors'
 
@@ -69,6 +69,19 @@ const bands = computed(() =>
     : cloth.filter(({ hepburn }) => familyOf.get(hepburn) === family.value),
 )
 
+const clothArea = useTemplateRef('clothArea')
+
+// Another family is another list: start from its first colour.
+watch(
+  family,
+  () => {
+    if (clothArea.value) {
+      clothArea.value.scrollTop = 0
+    }
+  },
+  { flush: 'post' },
+)
+
 const { supportsAnimations } = useBrowserCapabilities()
 
 // Jump straight to the selected band on first load, animate only when moving between colours.
@@ -114,7 +127,7 @@ watchEffect(
 
     <FamilyTabs v-if="isPhone" v-model="family" class="tabs" />
 
-    <nav class="cloth" aria-label="Colours">
+    <nav ref="clothArea" class="cloth" aria-label="Colours">
       <ColorCloth
         :colors="isPhone ? bands : cloth"
         :orientation="isPhone ? 'horizontal' : 'vertical'"
