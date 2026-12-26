@@ -13,9 +13,9 @@ import LayeringSeasons from '@/components/layering-seasons.vue'
 import LayeringSheet from '@/components/layering-sheet.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
-import { useLayerDrag } from '@/composables/use-layer-drag'
+import { type Dragged, useLayerDrag } from '@/composables/use-layer-drag'
 import { useLayers } from '@/composables/use-layers'
-import { sortForCloth, traitsOf } from '@/data/color-science'
+import { romajiOf, sortForCloth, traitsOf } from '@/data/color-science'
 import { colors } from '@/data/colors'
 import {
   type HistoricalLayering,
@@ -113,9 +113,70 @@ watch([opened, () => tab], () => {
   tryIdea(null)
 })
 
+const announcement = ref('')
+
+const nameOf = (color?: Color | null) => (color ? romajiOf(color) : 'Empty')
+
+const announceLayers = (action: string) => {
+  announcement.value = `${action}: ${layers.value.map(nameOf).join(', ')}`
+}
+
+const announceLayer = (index: number) => {
+  announcement.value = `${nameOf(layers.value[index])}, layer ${index + 1}`
+}
+
+const placeColor = (color: Color) => {
+  place(color)
+  announceLayer(shown.value.open)
+}
+
+const dropOn = (item: Dragged | null, index: number) => {
+  if (item) {
+    drop(item, index)
+    announceLayer(index)
+  }
+}
+
+const empty = (index: number) => {
+  remove(index)
+  announceLayer(index)
+}
+
+const clearLayers = () => {
+  clear()
+  announcement.value = 'All layers empty'
+}
+
+const undoStep = () => {
+  if (canUndo.value) {
+    undo()
+    announceLayers('Undone')
+  }
+}
+
+const redoStep = () => {
+  if (canRedo.value) {
+    redo()
+    announceLayers('Redone')
+  }
+}
+
+const wearIdea = (index: number) => {
+  wear(index)
+  announceLayers('Worn')
+}
+
+const wearHistorical = (of: LayeringRef) => {
+  wearLayering(of)
+
+  if (origin.value) {
+    announcement.value = `${origin.value.layering.name} worn`
+  }
+}
+
 const recolour = () => {
   if (opened.value && !isOpenedOrigin.value) {
-    wearLayering(opened.value)
+    wearHistorical(opened.value)
   }
 
   void skipTo(LAYERING_ID, '/')
@@ -123,7 +184,7 @@ const recolour = () => {
 
 const restore = () => {
   if (origin.value) {
-    wearLayering(origin.value.ref)
+    wearHistorical(origin.value.ref)
   }
 }
 
@@ -179,7 +240,9 @@ const skipTo = async (id: string, path?: string) => {
 watch([() => layering?.id, () => tab], async () => {
   await nextTick()
 
-  if (document.activeElement === document.body) {
+  const focused = document.activeElement
+
+  if (focused === document.body || focused?.checkVisibility?.() === false) {
     document
       .getElementById(tab === 'layerings' ? LAYERINGS_ID : COLOURS_ID)
       ?.focus({ preventScroll: true })
@@ -210,6 +273,7 @@ watchEffect(
 
 <template>
   <div class="kasane" :class="{ phone: isPhone }" @dragover="leave">
+    <VisuallyHidden class="announcement" role="status">{{ announcement }}</VisuallyHidden>
     <nav class="shortcuts" aria-label="Shortcuts">
       <a
         v-for="{ id, label, path } in shortcuts"
@@ -247,7 +311,7 @@ watchEffect(
         :text="text"
         :worn="isOpenedWorn"
         @recolour="recolour"
-        @wear="opened && wearLayering(opened)"
+        @wear="opened && wearHistorical(opened)"
       />
       <LayeringSeasons
         v-show="!layering"
@@ -260,7 +324,7 @@ watchEffect(
         :current="seasonAt(today)"
         :origin="origin"
         @look="look"
-        @wear="wearLayering(refOf($event))"
+        @wear="wearHistorical(refOf($event))"
       />
     </template>
 
@@ -279,7 +343,7 @@ watchEffect(
         :orientation="isPhone ? 'horizontal' : 'vertical'"
         :selected="selected?.hepburn"
         :worn="worn"
-        @place="place($event)"
+        @place="placeColor"
         @preview="preview"
       />
     </nav>
@@ -296,16 +360,17 @@ watchEffect(
       :readonly="tab === 'layerings'"
       :shown="shown"
       :start="start"
-      @clear="clear"
-      @drop="drop(take(), $event)"
+      @clear="clearLayers"
+      @drop="dropOn(take(), $event)"
       @look="tryIdea"
       @more="moreIdeas"
-      @redo="redo"
-      @remove="remove"
+      @move="(from, to) => dropOn({ index: from, kind: 'layer' }, to)"
+      @redo="redoStep"
+      @remove="empty"
       @restore="restore"
       @select="select"
-      @undo="undo"
-      @wear="wear"
+      @undo="undoStep"
+      @wear="wearIdea"
     />
     <LayeringSheet
       v-else-if="!layering"
@@ -318,12 +383,13 @@ watchEffect(
       :origin="origin"
       :readonly="tab === 'layerings'"
       :start="start"
-      @clear="clear"
+      @clear="clearLayers"
       @more="moreIdeas"
+      @move="(from, to) => dropOn({ index: from, kind: 'layer' }, to)"
       @restore="restore"
       @select="select"
-      @undo="undo"
-      @wear="wear"
+      @undo="undoStep"
+      @wear="wearIdea"
     />
   </div>
 </template>

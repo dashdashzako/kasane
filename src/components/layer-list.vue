@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 
 import type { Layers, Trying } from '@/composables/use-layers'
 
@@ -28,9 +28,30 @@ const {
 
 const emit = defineEmits<{
   drop: [index: number]
+  move: [from: number, to: number]
   remove: [index: number]
   select: [index: number]
 }>()
+
+const list = useTemplateRef('list')
+
+const moves = computed(() => [
+  { direction: 'up', isPossible: open > 0, path: 'M12 19V5M6 11l6-6 6 6', to: open - 1 },
+  {
+    direction: 'down',
+    isPossible: open < layers.length - 1,
+    path: 'M12 5v14M6 13l6 6 6-6',
+    to: open + 1,
+  },
+])
+
+const move = async ({ direction, isPossible, to }: (typeof moves.value)[number]) => {
+  if (isPossible) {
+    emit('move', open, to)
+    await nextTick()
+    list.value?.querySelector<HTMLElement>(`.moves .${direction}`)?.focus()
+  }
+}
 
 const empty = (event: MouseEvent, index: number) => {
   const row = (event.currentTarget as HTMLElement).closest('li')
@@ -79,7 +100,7 @@ const noteOf = (index: number) => {
 </script>
 
 <template>
-  <ol class="layers" :class="{ compact, readonly, receiving: !isFixed && dragged }">
+  <ol ref="list" class="layers" :class="{ compact, readonly, receiving: !isFixed && dragged }">
     <li
       v-for="(color, index) in layers"
       :key="index"
@@ -114,6 +135,21 @@ const noteOf = (index: number) => {
           </span>
         </span>
       </component>
+      <span v-if="isOpen(index)" class="moves">
+        <button
+          v-for="item in moves"
+          :key="item.direction"
+          type="button"
+          :class="item.direction"
+          :aria-disabled="!item.isPossible"
+          :aria-label="`Move layer ${index + 1} ${item.direction}`"
+          @click="move(item)"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path :d="item.path" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </span>
       <HexCode v-if="color" :key="color.hex" class="hex" :hex-code="color.hex" />
       <button
         v-if="color && !isFixed"
@@ -291,6 +327,55 @@ li {
   left: auto;
 
   transform: translateY(-50%);
+}
+
+.moves {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 1.5rem;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #5b5750;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled='true']) {
+        background-color: rgb(0 0 0 / 5%);
+        color: #111;
+      }
+    }
+  }
+}
+
+.compact .open .hex :deep(svg) {
+  display: none;
+}
+
+.compact .moves {
+  order: 1;
+  margin-left: -0.375rem;
+
+  button {
+    width: 2rem;
+  }
 }
 
 .hex {

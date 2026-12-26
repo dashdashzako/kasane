@@ -197,6 +197,32 @@ describe('<kasane-view>', () => {
     expect(cloth.scrollTop).toBe(0)
   })
 
+  it('announces every change of the layers', async () => {
+    const { container, panel } = renderView()
+    const said = () => container.querySelector('.announcement')?.textContent
+    const press = async (name: RegExp | string) => {
+      await fireEvent.click(panel.getByRole('button', { name }))
+
+      return said()
+    }
+
+    expect(said()).toBe('')
+
+    await fireEvent.click(linkTo('aiiro'))
+
+    expect(said()).toBe('Aiiro, layer 2')
+    expect(await press('Move layer 2 up')).toBe('Aiiro, layer 1')
+    expect(document.activeElement).toBe(panel.getByRole('button', { name: 'Move layer 1 up' }))
+    expect(await press('Empty layer 1')).toBe('Empty, layer 1')
+    expect(await press('Undo')).toBe("Undone: Aiiro, Kokiiro, Choushun'iro, Sekichikuiro")
+    expect(await press('Redo')).toBe("Redone: Empty, Kokiiro, Choushun'iro, Sekichikuiro")
+
+    await press(/^Layer 2/)
+
+    expect(await press(/^Usuyou/)).toMatch(/^Worn: .+, Shiro$/)
+    expect(await press('Clear')).toBe('All layers empty')
+  })
+
   it('can be forced into either layout', () => {
     mockMatchMedia({ narrow: true })
 
@@ -274,6 +300,8 @@ describe('<kasane-view>', () => {
       await fireEvent.click(tile)
 
       expect(collarOf(panel)).toBe(YAMABUKI)
+      expect(panel.queryByText('Hana yamabuki worn')).toBeNull()
+      expect(getByRole('status').textContent).toBe('Hana yamabuki worn')
       expect(tile.getAttribute('aria-pressed')).toBe('true')
 
       await rerender({ tab: 'colours' })

@@ -30,6 +30,7 @@ const {
 }>()
 
 const emit = defineEmits<{
+  move: [from: number, to: number]
   clear: []
   drop: [index: number]
   look: [idea: null | number]
@@ -112,6 +113,7 @@ const hint = computed(() => {
       :trying="shown.trying"
       @drop="emit('drop', $event)"
       @remove="emit('remove', $event)"
+      @move="(from, to) => emit('move', from, to)"
       @select="emit('select', $event)"
     />
     <LayeringIdeas

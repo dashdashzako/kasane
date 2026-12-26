@@ -31,6 +31,7 @@ const {
 }>()
 
 const emit = defineEmits<{
+  move: [from: number, to: number]
   clear: []
   more: []
   restore: []
@@ -96,6 +97,7 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
         compact
         :layers="layers"
         :open="open"
+        @move="(from, to) => emit('move', from, to)"
         @select="emit('select', $event)"
       />
     </div>
