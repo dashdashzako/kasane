@@ -131,9 +131,11 @@ const tip = computed(() => {
         :style="{ '--place': tip.place }"
       >
         <span class="swatch" :style="{ backgroundColor: tip.color.hex }" />
-        <span>
-          <span class="kanji">{{ tip.color.kanji }}</span>
-          <span class="reading">{{ tip.color.reading }}</span>
+        <span class="kanji">
+          <ruby
+            >{{ tip.color.kanji }}<rp>(</rp><rt>{{ tip.color.reading }}</rt
+            ><rp>)</rp></ruby
+          >
         </span>
         <span class="romaji"
           >{{ romajiOf(tip.color) }} · <code>{{ tip.color.hex }}</code></span
@@ -268,11 +270,19 @@ a {
   }
 
   .kanji {
-    margin-right: 0.5rem;
-    font-size: 1.1875rem;
+    font-size: 1.25rem;
+
+    ruby {
+      ruby-align: center;
+    }
+
+    rt {
+      ruby-align: space-around;
+      font-size: 0.625rem;
+      color: #5b5750;
+    }
   }
 
-  .reading,
   .romaji {
     font-size: 0.8125rem;
     color: #5b5750;
