@@ -70,6 +70,26 @@ describe('<color-cloth>', () => {
     expect(queryByRole('tooltip')).toBeNull()
   })
 
+  it('closes the tooltip with Escape, until another colour is pointed', async () => {
+    const { getByRole, queryByRole } = renderCloth()
+    const link = getByRole('link', { name: '紅 くれない' })
+
+    await fireEvent.focusIn(link)
+    await fireEvent.keyDown(document, { key: 'Escape' })
+    await fireEvent.pointerMove(link.parentElement as Element)
+
+    expect(queryByRole('tooltip')).toBeNull()
+    expect(link.hasAttribute('aria-describedby')).toBe(false)
+
+    await fireEvent.focusIn(getByRole('link', { name: '藍色 あいいろ' }))
+
+    expect(getByRole('tooltip')).not.toBeNull()
+
+    await fireEvent.focusIn(link)
+
+    expect(getByRole('tooltip').textContent).toContain('Kurenai')
+  })
+
   it('says and marks which colours are worn', () => {
     const { container, getByRole } = renderCloth({ worn: ['aiiro'] })
 
