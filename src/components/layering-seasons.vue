@@ -140,6 +140,7 @@ watch(
 }
 
 .scroller {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   min-height: 0;

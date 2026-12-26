@@ -70,7 +70,7 @@ const noteOf = (index: number) => {
 </script>
 
 <template>
-  <article class="details" :class="{ compact }">
+  <article tabindex="-1" class="details" :class="{ compact }">
     <nav class="links" aria-label="Other layerings">
       <router-link class="quiet" :to="{ name: '/layerings' }">All layerings</router-link>
       <router-link
@@ -154,6 +154,7 @@ const noteOf = (index: number) => {
 
 <style scoped>
 .details {
+  position: relative;
   container-type: inline-size;
   display: flex;
   flex-direction: column;
