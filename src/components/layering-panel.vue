@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { Layers, Origin, Trying } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
@@ -11,9 +11,11 @@ import LayerList from '@/components/layer-list.vue'
 import LayeringIdeas from '@/components/layering-ideas.vue'
 import LayeringOrigin from '@/components/layering-origin.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
+import { LAYER_COUNT } from '@/data/layering-ideas'
 
 const {
   canClear = false,
+  layers,
   readonly = false,
   shown,
 } = defineProps<{
@@ -43,6 +45,15 @@ const emit = defineEmits<{
 }>()
 
 const { dragged } = useLayerDrag()
+
+/** The rows there were when the pointer came to the ideas, until it leaves them. */
+const held = ref(0)
+
+/**
+ * The rows to keep room for. An idea has fewer layers than most historical layerings: if trying
+ * or wearing it shortened the list, the ideas would slip away from under the pointer.
+ */
+const rows = computed(() => Math.max(layers.length, held.value))
 
 const linings = computed(() => shown.origin?.robes.map(({ lining }) => lining?.color ?? null))
 
@@ -78,7 +89,7 @@ const hint = computed(() => {
       :trying="shown.trying === 'layering'"
       @restore="emit('restore')"
     />
-    <p v-else class="hint" :class="{ origin: shown.origin }">{{ hint }}</p>
+    <p v-else class="hint" :class="{ origin: shown.origin || rows > LAYER_COUNT }">{{ hint }}</p>
 
     <KimonoCollar
       class="collar"
@@ -91,6 +102,7 @@ const hint = computed(() => {
     />
     <LayerList
       class="list"
+      :style="{ '--rows': rows }"
       :layers="shown.layers"
       :open="shown.open"
       :readonly="readonly"
@@ -108,6 +120,8 @@ const hint = computed(() => {
       :start="start"
       @look="emit('look', $event)"
       @more="emit('more')"
+      @pointerenter="held = layers.length"
+      @pointerleave="held = 0"
       @wear="emit('wear', $event)"
     />
   </aside>
@@ -161,6 +175,8 @@ h2 {
 }
 
 .list {
+  /* As many rows of 3rem, 0.125rem apart. */
+  min-height: calc(var(--rows) * 3.125rem - 0.125rem);
   margin-top: 0.625rem;
 }
 

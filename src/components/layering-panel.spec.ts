@@ -55,6 +55,29 @@ describe('<layering-panel>', () => {
     expect(emitted('redo')).toHaveLength(1)
   })
 
+  it('keeps the ideas in place while the pointer is on them, whatever they change', async () => {
+    const worn = Array.from({ length: 7 }, () => color('kurenai'))
+    const { container, getByRole, rerender } = render(LayeringPanel, {
+      props: { ...props, layers: worn, shown: { ...props.shown, layers: worn } },
+    })
+    const ideas = getByRole('region', { name: /^Ideas/ })
+    const rows = () =>
+      container.querySelector<HTMLElement>('.list')?.style.getPropertyValue('--rows')
+
+    await fireEvent.pointerEnter(ideas)
+    await rerender({ shown: { ...props.shown, trying: 'idea' } })
+
+    expect(rows()).toBe('7')
+
+    await rerender({ layers, shown: { ...props.shown, layers, trying: null } })
+
+    expect(rows()).toBe('7')
+
+    await fireEvent.pointerLeave(ideas)
+
+    expect(rows()).toBe('4')
+  })
+
   it('only undoes and redoes what it can', () => {
     const { getByRole } = render(LayeringPanel, { props })
 
