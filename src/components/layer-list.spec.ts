@@ -61,6 +61,26 @@ describe('<layer-list>', () => {
     expect(emitted('remove')).toEqual([[1]])
   })
 
+  it('moves any layer up and down, as far as it can go', async () => {
+    const { emitted, getByRole } = render(LayerList, { props: { layers, open: 0 } })
+    const button = (name: string) => getByRole('button', { name })
+
+    expect(button('Move layer 1 up').getAttribute('aria-disabled')).toBe('true')
+
+    await fireEvent.click(button('Move layer 1 up'))
+
+    expect(emitted('move')).toBeUndefined()
+
+    await fireEvent.click(button('Move layer 1 down'))
+
+    await fireEvent.click(button('Move layer 3 up'))
+
+    expect(emitted('move')).toEqual([
+      [0, 1],
+      [2, 1],
+    ])
+  })
+
   it('drags a layer onto another one', async () => {
     const { emitted, getAllByRole } = render(LayerList, { props: { layers, open: 0 } })
     const rows = getAllByRole('listitem')

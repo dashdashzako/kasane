@@ -81,7 +81,7 @@ describe('<layering-panel>', () => {
   it('only undoes and redoes what it can', () => {
     const { getByRole } = render(LayeringPanel, { props })
 
-    expect((getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(false)
-    expect((getByRole('button', { name: 'Redo' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(getByRole('button', { name: 'Undo' }).getAttribute('aria-disabled')).toBe('false')
+    expect(getByRole('button', { name: 'Redo' }).getAttribute('aria-disabled')).toBe('true')
   })
 })

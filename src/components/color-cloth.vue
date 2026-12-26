@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onKeyStroke } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import type { Color } from '@/data/colors'
@@ -33,7 +34,13 @@ const lifted = computed(() =>
 const pointed = ref<Color | null>(null)
 const isArriving = ref(true)
 
+const dismissed = ref<string>()
+
 const point = (color: Color | null) => {
+  if (color?.hepburn !== dismissed.value) {
+    dismissed.value = undefined
+  }
+
   pointed.value = color
   isArriving.value = false
   emit('preview', color)
@@ -67,7 +74,7 @@ const rows = computed(() =>
 const tip = computed(() => {
   const hepburn = pointed.value?.hepburn ?? (isArriving.value ? selected : undefined)
 
-  if (orientation === 'horizontal' || dragged.value || !hepburn) {
+  if (orientation === 'horizontal' || dragged.value || !hepburn || hepburn === dismissed.value) {
     return null
   }
 
@@ -77,6 +84,10 @@ const tip = computed(() => {
   const color = stripes[index]
 
   return color ? { color, place: (index + 0.5) / stripes.length, row } : null
+})
+
+onKeyStroke('Escape', () => {
+  dismissed.value = tip.value?.color.hepburn ?? dismissed.value
 })
 </script>
 

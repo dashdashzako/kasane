@@ -129,6 +129,81 @@ describe('page', () => {
     expect(panel.getAllByRole('listitem').length).toBeGreaterThanOrEqual(6)
   })
 
+  it.each([
+    ['/', 'Kasane - Traditional Colors of Japan'],
+    ['/color/aiiro', 'Aiiro 藍色 - Kasane'],
+    ['/layerings', 'Traditional layerings - Kasane'],
+    ['/layerings/unknown', 'Traditional layerings - Kasane'],
+    ['/layerings/hana-yamabuki', 'Hana yamabuki 花山吹 - Kasane'],
+  ])('is titled after what it shows at %s', async (path, title) => {
+    await renderAt(path)
+
+    expect(document.title).toBe(title)
+  })
+
+  describe('keeps the place of keyboard users', () => {
+    const press = async (element: HTMLElement) => {
+      element.focus()
+      await fireEvent.click(element)
+      await flushPromises()
+
+      return document.activeElement
+    }
+
+    it('when a button has nothing left to do, or leaves', async () => {
+      const { container } = await renderAt('/')
+      const panel = within(container.querySelector('aside') as HTMLElement)
+      const clear = panel.getByRole('button', { name: 'Clear' })
+      const undo = panel.getByRole('button', { name: 'Undo' })
+
+      expect(await press(panel.getByRole('button', { name: 'Empty layer 3' }))).toBe(
+        panel.getByRole('button', { name: /^Layer 3/ }),
+      )
+      expect(await press(undo)).toBe(undo)
+      expect(undo.getAttribute('aria-disabled')).toBe('true')
+      expect(await press(clear)).toBe(clear)
+      expect(clear.getAttribute('aria-disabled')).toBe('true')
+
+      await press(panel.getByRole('button', { name: /^Layer 2/ }))
+      await press(clear)
+
+      expect(panel.getByRole('button', { name: /^Layer 2/ }).getAttribute('aria-pressed')).toBe(
+        'true',
+      )
+    })
+
+    it('from a layering to the next, to its colours and back', async () => {
+      const { container } = await renderAt('/layerings/hana-yamabuki')
+      const article = within(container.querySelector('article') as HTMLElement)
+      const next = article.getByRole('link', { name: /^Next/ })
+
+      expect(document.activeElement).toBe(document.body)
+      expect(await press(next)).toBe(next)
+      expect((await press(article.getByRole('button', { name: 'Wear it' })))?.textContent).toBe(
+        'Worn',
+      )
+      expect((await press(article.getByRole('button', { name: 'Change its colours' })))?.id).toBe(
+        'layering',
+      )
+
+      await fireEvent.click(document.getElementById('aiiro') as HTMLElement)
+      await flushPromises()
+
+      const panel = within(container.querySelector('aside') as HTMLElement)
+
+      expect(await press(panel.getByRole('button', { name: 'Restore' }))).toBe(
+        panel.getByRole('link', { name: 'Details' }),
+      )
+
+      await press(panel.getByRole('link', { name: 'Details' }))
+
+      const list = container.querySelector('article a') as HTMLElement
+
+      expect((await press(list))?.id).toBe('layerings')
+      expect(router.currentRoute.value.path).toBe('/layerings')
+    })
+  })
+
   it('has an anchor for the sources, on load and from the page', async () => {
     const { getAllByRole, getByRole } = await renderAt('/layerings#sources')
     const heading = getByRole('heading', { name: 'Sources' })

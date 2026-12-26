@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
 
 import type { Layers, Trying } from '@/composables/use-layers'
 
@@ -28,9 +28,36 @@ const {
 
 const emit = defineEmits<{
   drop: [index: number]
+  move: [from: number, to: number]
   remove: [index: number]
   select: [index: number]
 }>()
+
+const list = useTemplateRef('list')
+
+const moves = [
+  { by: -1, direction: 'up', path: 'M12 19V5M6 11l6-6 6 6' },
+  { by: 1, direction: 'down', path: 'M12 5v14M6 13l6 6 6-6' },
+]
+
+const canMove = (to: number) => to >= 0 && to < layers.length
+
+const move = async (from: number, { by, direction }: (typeof moves)[number]) => {
+  const to = from + by
+
+  if (canMove(to)) {
+    emit('move', from, to)
+    await nextTick()
+    list.value?.children[to]?.querySelector<HTMLElement>(`.${direction}`)?.focus()
+  }
+}
+
+const empty = (event: MouseEvent, index: number) => {
+  const row = (event.currentTarget as HTMLElement).closest('li')
+
+  row?.querySelector<HTMLElement>('.layer')?.focus()
+  emit('remove', index)
+}
 
 const { allow, dragged, end, over, start } = useLayerDrag()
 
@@ -72,7 +99,7 @@ const noteOf = (index: number) => {
 </script>
 
 <template>
-  <ol class="layers" :class="{ compact, readonly, receiving: !isFixed && dragged }">
+  <ol ref="list" class="layers" :class="{ compact, readonly, receiving: !isFixed && dragged }">
     <li
       v-for="(color, index) in layers"
       :key="index"
@@ -107,13 +134,28 @@ const noteOf = (index: number) => {
           </span>
         </span>
       </component>
+      <span v-if="!readonly" class="moves">
+        <button
+          v-for="item in moves"
+          :key="item.direction"
+          type="button"
+          :class="item.direction"
+          :aria-disabled="!canMove(index + item.by)"
+          :aria-label="`Move layer ${index + 1} ${item.direction}`"
+          @click="move(index, item)"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path :d="item.path" fill="none" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </span>
       <HexCode v-if="color" :key="color.hex" class="hex" :hex-code="color.hex" />
       <button
         v-if="color && !isFixed"
         type="button"
         class="quiet"
         :aria-label="`Empty layer ${index + 1}`"
-        @click="emit('remove', index)"
+        @click="empty($event, index)"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -136,6 +178,8 @@ const noteOf = (index: number) => {
 }
 
 li {
+  position: relative;
+
   display: flex;
   align-items: center;
 
@@ -284,6 +328,66 @@ li {
   left: auto;
 
   transform: translateY(-50%);
+}
+
+.moves {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 1.5rem;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #5b5750;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled='true']) {
+        background-color: rgb(0 0 0 / 5%);
+        color: #111;
+      }
+    }
+  }
+}
+
+.compact li:has(:focus-visible) .hex :deep(svg),
+.compact:not(:has(:focus-visible)) .open .hex :deep(svg) {
+  display: none;
+}
+
+li:not(.open, :has(:focus-visible)) .moves,
+.layers:has(:focus-visible) li:not(:has(:focus-visible)) .moves {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.compact {
+  padding-block: 0.125rem;
+}
+
+.compact .moves {
+  order: 1;
+  margin: -0.125rem 0 -0.125rem -0.375rem;
+
+  button {
+    width: 2rem;
+  }
 }
 
 .hex {
