@@ -6,11 +6,11 @@ import router from '@/router'
 
 import IndexPage from './index.vue'
 
-const at = (path: string): Story['loaders'] => [
+const at =
+  (path: string): Story['beforeEach'] =>
   async () => {
-    await router.push(path)
-  },
-]
+    await router.replace(path)
+  }
 
 const meta = {
   title: 'Pages/Index',
@@ -22,25 +22,25 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  loaders: at('/'),
+  beforeEach: at('/'),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('襲')
   },
 }
 
 export const LightColor: Story = {
-  loaders: at('/color/sakurairo'),
+  beforeEach: at('/color/sakurairo'),
   play: async ({ canvas }) => {
     await expect(canvas.getByText('#FEF4F4')).toBeVisible()
   },
 }
 
 export const DarkColor: Story = {
-  loaders: at('/color/aiiro'),
+  beforeEach: at('/color/aiiro'),
 }
 
 export const UnknownColor: Story = {
-  loaders: at('/color/unknown'),
+  beforeEach: at('/color/unknown'),
   play: async ({ canvas }) => {
     await expect(canvas.getByText('#FFFFFF')).toBeVisible()
   },
