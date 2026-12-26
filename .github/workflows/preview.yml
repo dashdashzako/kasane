@@ -38,7 +38,13 @@ jobs:
         run: |
           pnpm wrangler preview --name "$PREVIEW"
           url=$(jq -er 'select(.type == "preview") | .preview_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")
-          gh pr comment "$PR" --edit-last --create-if-none --body "Preview of $SHA: $url"
+          # Not --edit-last: the screenshot report has its own comment (see ci.yml).
+          comment=$(gh api "repos/$GH_REPO/issues/$PR/comments?per_page=100" --jq 'map(select(.user.login == "github-actions[bot]" and (.body | startswith("Preview of ")))) | last | .id // empty')
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment" -f body="Preview of $SHA: $url" --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="Preview of $SHA: $url" --silent
+          fi
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -48,3 +54,8 @@ jobs:
       - name: Delete the preview
         if: github.event.action == 'closed'
         run: pnpm wrangler preview delete --name "$PREVIEW" --skip-confirmation
+      - name: Delete the screenshot report
+        if: always() && github.event.action == 'closed'
+        run: |
+          pnpm wrangler preview delete --name "$PREVIEW-screenshots" --skip-confirmation ||
+            echo "Not deleted: most pull requests have no report. See the message above."

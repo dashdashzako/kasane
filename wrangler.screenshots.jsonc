@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Puts the Vitest report of a failed visual regression run online, as a preview of the site's Worker.
+  "name": "kasane",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./vitest-report",
+  },
+  "previews": {},
+}

@@ -58,6 +58,8 @@ jobs:
     # depend on the developer's OS. Keep the tag in step with the playwright devDependency.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
+    outputs:
+      report: ${{ steps.report.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -66,18 +68,90 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm vitest run --project storybook --reporter=default --reporter=html --outputFile.html=vitest-report/index.html
+      - id: visual
+        run: pnpm vitest run --project storybook --reporter=default --reporter=html --outputFile.html=vitest-report/index.html
+      # The report holds everything: the reference, the new screenshot and the difference.
       - name: Upload visual regression report
-        if: failure()
+        id: report
+        if: failure() && steps.visual.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: visual-regression-report
-          path: |
-            vitest-report/
-            .vitest-attachments/
-            src/**/__screenshots__/
+          path: vitest-report/
           if-no-files-found: ignore
       - run: pnpm build-storybook
+
+  # Puts the report of a failed run online and links it in a comment on the pull request. The
+  # comment is updated once the screenshots match again, including on the re-run that follows the
+  # "update-screenshots" label. Not for forks: they have no access to the Cloudflare secrets.
+  # The report is deleted with the preview when the pull request is closed (see preview.yml).
+  report:
+    name: Screenshot report
+    needs: visual
+    if: >-
+      !cancelled() && (needs.visual.result == 'success' || needs.visual.outputs.report) &&
+      ((github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Find the pull request and its comment
+        id: pr
+        run: |
+          pr=${PR:-$(gh api --method GET "repos/$GH_REPO/pulls" -f state=open -f head="$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq '.[0].number // empty')}
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+          if [ -n "$pr" ]; then
+            comment=$(gh api "repos/$GH_REPO/issues/$pr/comments?per_page=100" --jq 'map(select(.user.login == "github-actions[bot]" and (.body | startswith("Screenshots of ")))) | last | .id // empty')
+            echo "comment=$comment" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          PR: ${{ github.event.pull_request.number }}
+      - name: Say that the screenshots match again
+        if: needs.visual.result == 'success' && steps.pr.outputs.comment
+        run: gh api --method PATCH "repos/$GH_REPO/issues/comments/$COMMENT" -f body="Screenshots of $SHA match the references." --silent
+        env:
+          COMMENT: ${{ steps.pr.outputs.comment }}
+      - if: needs.visual.outputs.report && steps.pr.outputs.number
+        uses: actions/checkout@v4
+      - if: needs.visual.outputs.report && steps.pr.outputs.number
+        uses: pnpm/action-setup@v4
+      - if: needs.visual.outputs.report && steps.pr.outputs.number
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - if: needs.visual.outputs.report && steps.pr.outputs.number
+        run: pnpm install --frozen-lockfile
+      - if: needs.visual.outputs.report && steps.pr.outputs.number
+        uses: actions/download-artifact@v4
+        with:
+          name: visual-regression-report
+          path: vitest-report/
+      - name: Put the report online
+        if: needs.visual.outputs.report && steps.pr.outputs.number
+        run: |
+          pnpm wrangler preview --config wrangler.screenshots.jsonc --name "pr-$PR-screenshots"
+          url=$(jq -er 'select(.type == "preview") | .preview_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")
+          body="Screenshots of $SHA: the Storybook checks failed. [Open the report]($url) and pick a failed story to see the reference, the new screenshot and the difference.
+
+          If the new screenshots are the right ones, add the \`update-screenshots\` label to approve them."
+          if [ -n "$COMMENT" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$COMMENT" -f body="$body" --silent
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="$body" --silent
+          fi
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          COMMENT: ${{ steps.pr.outputs.comment }}
+          PR: ${{ steps.pr.outputs.number }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
 
   build:
     name: Build

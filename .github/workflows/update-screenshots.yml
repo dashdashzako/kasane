@@ -1,6 +1,6 @@
 name: Update visual references
 
-# Approve new screenshots after checking the visual-regression-report artifact:
+# Approve new screenshots after checking the report linked in the pull request:
 # add the "update-screenshots" label to the pull request (or run this workflow on a branch).
 # The references are regenerated in the same browser image as CI and committed to the branch.
 # Not for main, and not for pull requests from forks (their token cannot push): a maintainer
