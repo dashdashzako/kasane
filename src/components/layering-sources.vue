@@ -26,8 +26,8 @@ defineExpose({
     </ul>
     <p>
       The manuals name colours, not shades. The colours that stand for them here, the English names
-      and the match between their lunar calendar and ours are this site’s own reading. Links
-      accessed on 26 December 2026.
+      and the match between their lunar calendar and the Gregorian one are this site’s own reading.
+      Links accessed on 26 December 2026.
     </p>
   </section>
 </template>
