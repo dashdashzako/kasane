@@ -2,62 +2,75 @@ import { type Color, findColorByHepburn } from './colors'
 
 export type TextId = 'donge' | 'masasuke' | 'nyokan'
 
-export type SourceText = {
+/** A bibliographic reference. */
+export type Reference = {
   author: string
-  date: string
+  date?: string
+  href: string
+  /** The library, the site or the study it was read in. */
+  location: string
+  /** What to know about the reference itself. */
+  note?: string
+  /** A page of a site, whose title goes in quotes, rather than a work of its own. */
+  page?: boolean
+  title: string
+  /** The title in Japanese. */
+  titleKanji?: string
+}
+
+export type SourceText = Reference & {
   id: TextId
-  kanji: string
   /** Short name of the period, to choose between the versions of a layering. */
   label: string
-  /** Where the text was read, and who keeps it. */
-  link: { href: string; label: string }
-  /** What the layerings owe to it. */
-  note: string
-  title: string
 }
 
 /** The court dress manuals that the layerings come from, oldest first. */
 export const texts: readonly SourceText[] = [
   {
     author: 'Minamoto no Masasuke',
-    date: 'late twelfth century',
+    date: 'Late twelfth century',
+    href: 'http://www.kariginu.jp/kikata/5-2.htm',
     id: 'masasuke',
-    kanji: '満佐須計装束抄',
     label: 'Late Heian',
-    link: {
-      href: 'http://www.kariginu.jp/kikata/5-2.htm',
-      label: 'Transcription and table of layers by Hachijou Tadamoto',
-    },
-    note: 'Read through a transcription, not on a manuscript.',
+    location: 'Transcribed and tabulated by Hachijou Tadamoto',
     title: 'Masasuke shouzokushou',
+    titleKanji: '満佐須計装束抄',
   },
   {
     author: 'Ichijou Kanera',
-    date: 'around 1481',
+    date: 'Ca. 1481',
+    href: 'https://dl.ndl.go.jp/pid/2541389',
     id: 'nyokan',
-    kanji: '女官飾抄',
     label: '1481',
-    link: {
-      href: 'https://dl.ndl.go.jp/pid/2541389',
-      label: 'Manuscript, National Diet Library',
-    },
-    note: 'Read on the manuscript, which is in the public domain.',
+    location: 'Manuscript copy, National Diet Library, Tokyo',
     title: 'Nyokan kazarishou',
+    titleKanji: '女官飾抄',
   },
   {
-    author: 'Princess Shoushuu',
-    date: '1539, in a copy of 1789',
+    author: 'Shoushuu, Princess (attributed)',
+    date: 'Dated 1539',
+    href: 'https://rmda.kulib.kyoto-u.ac.jp/item/rb00006076',
     id: 'donge',
-    kanji: '曇花院殿装束抄',
     label: '1539',
-    link: {
-      href: 'https://rmda.kulib.kyoto-u.ac.jp/item/rb00006076',
-      label: 'Manuscript, Main Library, Kyoto University',
-    },
-    note: 'Read on the manuscript. It gives no season.',
+    location: 'Manuscript copy of 1789, Hiramatsu Collection, Main Library, Kyoto University',
+    note: 'The attribution is the library’s; the princess was born in 1552, after the date in the text.',
     title: 'Donge-in-dono shouzokushou',
+    titleKanji: '曇花院殿装束抄',
   },
 ]
+
+/** Everything the page owes something to, in alphabetical order. */
+export const bibliography: readonly Reference[] = [
+  {
+    author: 'Bryant, Anthony J.',
+    href: 'https://sengokudaimyo.com/garb/kasane-no-irome',
+    location: 'Sengoku Daimyo',
+    note: 'The list that this page started from.',
+    page: true,
+    title: 'Kasane no irome',
+  },
+  ...texts,
+].sort((a, b) => a.author.localeCompare(b.author, 'en'))
 
 export type SeasonId = 'autumn' | 'celebrations' | 'spring' | 'summer' | 'unknown' | 'winter'
 

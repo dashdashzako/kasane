@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { texts } from '@/data/historical-layerings'
+import { bibliography } from '@/data/historical-layerings'
 
 import LayeringSeasons from './layering-seasons.vue'
 
@@ -19,15 +19,24 @@ describe('<layering-seasons>', () => {
     expect(headings[headings.length - 1]).toBe('Sources')
   })
 
-  it('credits every source, with a link to it', async () => {
-    const { getByRole, getByText } = render(LayeringSeasons, { props: { current: 'winter' } })
+  it('lists every source as a reference, in alphabetical order', async () => {
+    const { container, getByRole } = render(LayeringSeasons, { props: { current: 'winter' } })
 
-    for (const { link, title } of texts) {
-      expect(getByText(title)).not.toBeNull()
-      expect(getByRole('link', { name: link.label }).getAttribute('href')).toBe(link.href)
+    const references = [...container.querySelectorAll('.sources li')].map(({ textContent }) =>
+      textContent?.replace(/\s+/g, ' ').trim(),
+    )
+
+    expect(references).toHaveLength(4)
+    expect(references[0]).toMatch(
+      /^Bryant, Anthony J\. “Kasane no irome\.” Sengoku Daimyo\. https:/,
+    )
+    expect(references[1]).toBe(
+      'Ichijou Kanera. Nyokan kazarishou 女官飾抄. Ca. 1481. Manuscript copy, National Diet Library, Tokyo. https://dl.ndl.go.jp/pid/2541389.',
+    )
+
+    for (const { href } of bibliography) {
+      expect(getByRole('link', { name: href }).getAttribute('href')).toBe(href)
     }
-
-    expect(getByRole('link', { name: 'Kasane no irome' })).not.toBeNull()
 
     await fireEvent.click(getByRole('button', { name: 'Sources' }))
 

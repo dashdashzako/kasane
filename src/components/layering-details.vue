@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import KimonoSleeve from '@/components/kimono-sleeve.vue'
+import SourceReference from '@/components/source-reference.vue'
 import {
   caveatOf,
   type HistoricalLayering,
@@ -140,10 +141,7 @@ const noteOf = (index: number) => {
         <h3>When</h3>
         <p>{{ whenOf(layering, version) }}</p>
         <h3>Source</h3>
-        <p>
-          {{ source.kanji }} {{ source.title }}, {{ source.author }}, {{ source.date }}.
-          <a :href="source.link.href" target="_blank" rel="noopener">{{ source.link.label }}</a>
-        </p>
+        <p><SourceReference :reference="source" /></p>
         <p class="caveat">{{ caveatOf(version) }}</p>
       </div>
     </div>
@@ -243,11 +241,6 @@ p {
 .facts .caveat {
   margin-top: 0.875rem;
   font-size: 0.8125rem;
-}
-
-.facts a {
-  color: #2b2b2b;
-  text-underline-offset: 0.2em;
 }
 
 .versions {

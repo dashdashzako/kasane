@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 
-import { texts } from '@/data/historical-layerings'
+import SourceReference from '@/components/source-reference.vue'
+import { bibliography } from '@/data/historical-layerings'
 
 const heading = useTemplateRef('heading')
 
@@ -19,23 +20,14 @@ defineExpose({
     <h2 id="sources-title" ref="heading" tabindex="-1">Sources</h2>
     <p>These layerings come from three Japanese court dress manuals.</p>
     <ul>
-      <li v-for="text in texts" :key="text.id">
-        <span class="title">{{ text.kanji }}</span>
-        <span class="title">{{ text.title }}</span>
-        <span>{{ text.author }}, {{ text.date }}.</span>
-        <a :href="text.link.href" target="_blank" rel="noopener">{{ text.link.label }}</a>
-        <span class="note">{{ text.note }}</span>
+      <li v-for="reference in bibliography" :key="reference.href">
+        <SourceReference :reference="reference" />
       </li>
     </ul>
     <p>
-      The starting point was Anthony J. Bryant’s list,
-      <a href="https://sengokudaimyo.com/garb/kasane-no-irome" target="_blank" rel="noopener"
-        >Kasane no irome</a
-      >, on Sengoku Daimyo.
-    </p>
-    <p>
       The manuals name colours, not shades. The colours that stand for them here, the English names
-      and the match between their lunar calendar and ours are this site’s own reading.
+      and the match between their lunar calendar and ours are this site’s own reading. Links
+      accessed on 26 December 2026.
     </p>
   </section>
 </template>
@@ -67,33 +59,20 @@ p {
 }
 
 ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0.875rem 1.5rem;
-
+  max-width: 44rem;
   margin: 0.75rem 0;
   padding: 0;
 
   list-style: none;
 }
 
+/* A hanging indent, as in a bibliography: the authors stand out in the margin. */
 li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
+  padding-left: 2rem;
+  text-indent: -2rem;
 
-.title {
-  font-size: 1rem;
-  color: #2b2b2b;
-}
-
-.note {
-  font-size: 0.8125rem;
-}
-
-a {
-  color: #2b2b2b;
-  text-underline-offset: 0.2em;
+  + li {
+    margin-top: 0.5rem;
+  }
 }
 </style>
