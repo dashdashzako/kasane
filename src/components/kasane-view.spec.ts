@@ -36,9 +36,28 @@ describe('<kasane-view>', () => {
     const { getAllByRole, getByRole, queryByRole } = renderView()
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(getAllByRole('link')).toHaveLength(colors.length + 2)
-    expect(getByRole('heading', { level: 2, name: 'Your layering' })).not.toBeNull()
+    expect(getAllByRole('link')).toHaveLength(colors.length + 5)
+    expect(getByRole('heading', { level: 2, name: 'Layering' })).not.toBeNull()
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()
+  })
+
+  it.each(['desktop', 'phone'] as const)('starts with shortcuts on a %s', async (layout) => {
+    const { getAllByRole, getByRole } = renderView({ layout })
+    const shortcuts = getAllByRole('link').slice(0, 3)
+
+    expect(shortcuts.map((link) => link.textContent)).toEqual([
+      'Skip to colours',
+      'Skip to traditional layerings',
+      'Skip to layering',
+    ])
+
+    await fireEvent.click(shortcuts[0] as HTMLElement)
+
+    expect(document.activeElement).toBe(getByRole('navigation', { name: 'Colours' }))
+
+    await fireEvent.click(shortcuts[2] as HTMLElement)
+
+    expect(document.activeElement?.contains(getByRole('heading', { name: 'Layering' }))).toBe(true)
   })
 
   it('names the colour under the pointer', async () => {
@@ -155,7 +174,7 @@ describe('<kasane-view>', () => {
 
     const { getAllByRole, getByRole } = renderView()
 
-    expect(getByRole('region', { name: 'Your layering' })).not.toBeNull()
+    expect(getByRole('region', { name: 'Layering' })).not.toBeNull()
 
     await fireEvent.click(getByRole('button', { name: 'Blues' }))
 

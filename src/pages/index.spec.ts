@@ -24,8 +24,8 @@ describe('page', () => {
     const links = getAllByRole('link')
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(links).toHaveLength(452 + 2)
-    expect(links.slice(2).some((link) => link.hasAttribute('aria-current'))).toBe(false)
+    expect(links).toHaveLength(452 + 5)
+    expect(links.slice(5).some((link) => link.hasAttribute('aria-current'))).toBe(false)
   })
 
   it('shows the colour of the address', async () => {
@@ -87,7 +87,29 @@ describe('page', () => {
     const { getByRole } = await renderAt(path)
 
     expect(getByRole('heading', { name: 'Sources' })).not.toBeNull()
-    expect(getByRole('link', { name: 'Layerings' }).getAttribute('aria-current')).toBe('page')
+    expect(getByRole('link', { name: 'Traditional layerings' }).getAttribute('aria-current')).toBe(
+      'page',
+    )
+  })
+
+  it('goes to the other page from the shortcuts, and keeps the one that is open', async () => {
+    const { container } = await renderAt('/color/aiiro')
+    const skipTo = async (index: number) => {
+      await fireEvent.click(container.querySelectorAll('.shortcuts a')[index] as HTMLElement)
+      await flushPromises()
+
+      return [router.currentRoute.value.path, document.activeElement?.id]
+    }
+
+    expect(await skipTo(0)).toEqual(['/color/aiiro', 'colours'])
+    expect(await skipTo(1)).toEqual(['/layerings', 'layerings'])
+
+    await router.push('/layerings/hana-yamabuki')
+    await flushPromises()
+
+    expect(await skipTo(1)).toEqual(['/layerings/hana-yamabuki', 'layerings'])
+    expect(container.querySelectorAll('#layerings')).toHaveLength(1)
+    expect(await skipTo(0)).toEqual(['/', 'colours'])
   })
 
   it('goes from a layering to its details, then to its colours', async () => {

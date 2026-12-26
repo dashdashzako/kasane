@@ -63,6 +63,16 @@ export const Layerings: Story = {
   },
 }
 
+export const LayeringsSources: Story = {
+  args: { layout: 'desktop', tab: 'layerings', today },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getAllByRole('link', { name: 'Sources' })[0]!)
+
+    await expect(canvas.getByRole('heading', { name: 'Sources' })).toHaveFocus()
+    await expect(canvasElement.querySelector('.kasane')?.scrollTop).toBe(0)
+  },
+}
+
 export const LayeringsPhone: Story = {
   args: { layout: 'phone', tab: 'layerings', today },
   decorators: [phone],

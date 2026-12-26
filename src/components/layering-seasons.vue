@@ -5,6 +5,7 @@ import type { Origin } from '@/composables/use-layers'
 
 import LayeringSources from '@/components/layering-sources.vue'
 import LayeringSwatch from '@/components/layering-swatch.vue'
+import VisuallyHidden from '@/components/visually-hidden.vue'
 import {
   type HistoricalLayering,
   historicalLayerings,
@@ -71,11 +72,12 @@ watch(
         v-for="season in groups"
         :key="season.id"
         type="button"
-        :aria-label="`${season.kanji} ${season.label}`"
         :aria-pressed="season.id === chosen"
         @click="chosen = season.id"
       >
-        {{ season.kanji }}
+        <span lang="ja">{{ season.kanji }}</span>
+        {{ ' ' }}
+        <VisuallyHidden>{{ season.label }}</VisuallyHidden>
       </button>
     </div>
 
@@ -92,7 +94,7 @@ watch(
           :id="`season-${season.id}`"
           :aria-label="season.id === current ? `${season.label}, in season now` : season.label"
         >
-          <span v-if="!compact" class="kanji">{{ season.kanji }}</span>
+          <span v-if="!compact" class="kanji" lang="ja">{{ season.kanji }}</span>
           <span>{{ season.label }}</span>
           <span v-if="season.id === current" class="now">in season now</span>
         </h2>
@@ -101,7 +103,6 @@ watch(
             <button
               type="button"
               class="layering"
-              :aria-label="`${layering.kanji} ${layering.name}, ${layering.gloss}`"
               :aria-pressed="isWorn(layering)"
               :class="{ changed: isChanged(layering) }"
               @blur="emit('look', null)"
@@ -116,8 +117,10 @@ watch(
                 :robes="robes"
               />
               <span class="names">
-                <span class="kanji">{{ layering.kanji }}</span>
+                <span class="kanji" lang="ja">{{ layering.kanji }}</span>
+                {{ ' ' }}
                 <span class="name">{{ layering.name }}</span>
+                <VisuallyHidden>, {{ layering.gloss }}</VisuallyHidden>
               </span>
             </button>
           </li>
@@ -137,6 +140,7 @@ watch(
 }
 
 .scroller {
+  position: relative;
   flex: 1;
   overflow-y: auto;
   min-height: 0;
@@ -242,6 +246,10 @@ ul {
 
   &[aria-pressed='true'] .kanji::after {
     background-color: currentColor;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 
   @media (hover: hover) {

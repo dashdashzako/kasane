@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { computed, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { Color } from '@/data/colors'
@@ -11,6 +11,7 @@ import LayeringDetails from '@/components/layering-details.vue'
 import LayeringPanel from '@/components/layering-panel.vue'
 import LayeringSeasons from '@/components/layering-seasons.vue'
 import LayeringSheet from '@/components/layering-sheet.vue'
+import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { useLayers } from '@/composables/use-layers'
@@ -152,6 +153,29 @@ watch(
   { flush: 'post' },
 )
 
+const COLOURS_ID = 'colours'
+const LAYERINGS_ID = 'layerings'
+const LAYERING_ID = 'layering'
+
+const shortcuts = computed(() => [
+  { id: COLOURS_ID, label: 'colours', path: tab === 'colours' ? undefined : '/' },
+  {
+    id: LAYERINGS_ID,
+    label: 'traditional layerings',
+    path: tab === 'layerings' ? undefined : '/layerings',
+  },
+  ...(isPhone.value && layering ? [] : [{ id: LAYERING_ID, label: 'layering', path: undefined }]),
+])
+
+const skipTo = async (id: string, path?: string) => {
+  if (path) {
+    await router.push(path)
+    await nextTick()
+  }
+
+  document.getElementById(id)?.focus()
+}
+
 const { supportsAnimations } = useBrowserCapabilities()
 
 let isFirstScroll = true
@@ -176,8 +200,17 @@ watchEffect(
 
 <template>
   <div class="kasane" :class="{ phone: isPhone }" @dragover="leave">
+    <nav class="shortcuts" aria-label="Shortcuts">
+      <a
+        v-for="{ id, label, path } in shortcuts"
+        :key="id"
+        :href="path ?? `#${id}`"
+        @click.prevent="skipTo(id, path)"
+        >Skip to {{ label }}</a
+      >
+    </nav>
     <header>
-      <h1>
+      <h1 lang="ja">
         <ruby>襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
       </h1>
       <p v-if="!isPhone" class="subtitle">Traditional Colors of Japan</p>
@@ -186,7 +219,10 @@ watchEffect(
           >Colours</router-link
         >
         <router-link :aria-current="tab === 'layerings' ? 'page' : undefined" to="/layerings"
-          >Layerings</router-link
+          ><span
+            >Traditional
+            <component :is="isPhone ? VisuallyHidden : 'span'">layerings</component></span
+          ></router-link
         >
       </nav>
     </header>
@@ -194,6 +230,7 @@ watchEffect(
     <template v-if="tab === 'layerings'">
       <LayeringDetails
         v-if="layering"
+        :id="LAYERINGS_ID"
         :key="layering.id"
         class="cloth"
         :compact="isPhone"
@@ -205,6 +242,10 @@ watchEffect(
       />
       <LayeringSeasons
         v-show="!layering"
+        :id="layering ? undefined : LAYERINGS_ID"
+        aria-label="Traditional layerings"
+        role="region"
+        tabindex="-1"
         class="cloth"
         :compact="isPhone"
         :current="seasonAt(today)"
@@ -216,7 +257,14 @@ watchEffect(
 
     <FamilyTabs v-if="isPhone && tab === 'colours'" v-model="family" class="tabs" />
 
-    <nav v-show="tab === 'colours'" ref="clothArea" class="cloth scrolling" aria-label="Colours">
+    <nav
+      v-show="tab === 'colours'"
+      :id="COLOURS_ID"
+      ref="clothArea"
+      tabindex="-1"
+      class="cloth scrolling"
+      aria-label="Colours"
+    >
       <ColorCloth
         :colors="isPhone ? bands : cloth"
         :orientation="isPhone ? 'horizontal' : 'vertical'"
@@ -229,6 +277,7 @@ watchEffect(
 
     <LayeringPanel
       v-if="!isPhone"
+      :id="LAYERING_ID"
       class="panel"
       :can-clear="canClear"
       :can-redo="canRedo"
@@ -251,6 +300,7 @@ watchEffect(
     />
     <LayeringSheet
       v-else-if="!layering"
+      :id="LAYERING_ID"
       :can-clear="canClear"
       :can-undo="canUndo"
       :ideas="ideas"
@@ -281,7 +331,38 @@ watchEffect(
   grid-template-columns: minmax(0, 1fr) 26rem;
 
   height: var(--container-height);
-  overflow: hidden;
+  overflow: clip;
+}
+
+.shortcuts {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  padding: 0.375rem;
+
+  border-radius: 0.625rem;
+  background-color: #2b2b2b;
+  color: #f5f1e8;
+
+  &:not(:focus-within) {
+    clip-path: inset(50%);
+  }
+
+  a {
+    padding: 0.5rem 0.75rem;
+
+    border-radius: 0.375rem;
+    color: inherit;
+
+    &:focus-visible {
+      outline-color: currentColor;
+      outline-offset: -2px;
+    }
+  }
 }
 
 header {
@@ -344,6 +425,10 @@ h1 rt {
 .cloth {
   grid-area: cloth;
   min-height: 0;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .panel {
@@ -363,6 +448,7 @@ h1 rt {
   }
 
   .tabs {
+    flex: none;
     padding: 0.25rem 0.625rem 0.5rem;
   }
 
@@ -371,7 +457,16 @@ h1 rt {
   }
 
   .scrolling {
+    position: relative;
     overflow-y: auto;
+  }
+
+  @media (max-height: 30rem) {
+    overflow-y: auto;
+
+    .cloth {
+      min-height: min(15rem, 70dvh);
+    }
   }
 }
 </style>

@@ -21,7 +21,7 @@ const stripes = computed(() =>
 </script>
 
 <template>
-  <span class="swatch" :class="direction">
+  <span class="swatch" :class="direction" aria-hidden="true">
     <span
       v-for="(stripe, index) in stripes"
       :key="index"
@@ -36,6 +36,7 @@ const stripes = computed(() =>
   overflow: hidden;
 
   border-radius: 0.25rem;
+  forced-color-adjust: none;
 }
 
 .swatch > span {

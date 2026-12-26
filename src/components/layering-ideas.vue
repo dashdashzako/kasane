@@ -4,6 +4,7 @@ import type { Color } from '@/data/colors'
 import type { LayeringIdea } from '@/data/layering-ideas'
 
 import KimonoCollar from '@/components/kimono-collar.vue'
+import MixedText from '@/components/mixed-text.vue'
 
 const {
   collapsible = false,
@@ -36,12 +37,12 @@ const isWorn = (idea: LayeringIdea) =>
           :aria-expanded="expanded"
           @click="expanded = !expanded"
         >
-          Ideas around {{ start.kanji }}
+          <MixedText :text="`Ideas around ${start.kanji}`" />
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" />
           </svg>
         </button>
-        <template v-else>{{ start ? `Ideas around ${start.kanji}` : 'Ideas' }}</template>
+        <MixedText v-else :text="start ? `Ideas around ${start.kanji}` : 'Ideas'" />
       </h3>
       <button
         v-if="start && (!collapsible || expanded)"
@@ -76,7 +77,7 @@ const isWorn = (idea: LayeringIdea) =>
             :step="12"
             :width="120"
           />
-          <span class="label">{{ idea.label }}</span>
+          <span class="label"><MixedText :text="idea.label" /></span>
           <span v-if="!collapsible" class="muted">{{ idea.rule }}</span>
         </button>
       </li>
@@ -169,6 +170,10 @@ ul {
     vertical-align: middle;
     border-radius: 50%;
     background-color: currentColor;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 }
 

@@ -69,9 +69,9 @@ const hint = computed(() => {
 </script>
 
 <template>
-  <aside class="panel" aria-labelledby="layering-title">
+  <aside class="panel" tabindex="-1" aria-labelledby="layering-title">
     <div class="heading">
-      <h2 id="layering-title">Your layering</h2>
+      <h2 id="layering-title">Layering</h2>
       <button
         v-if="!readonly"
         type="button"
@@ -131,11 +131,17 @@ const hint = computed(() => {
 
 <style scoped>
 .panel {
+  position: relative;
+
   padding: 1.25rem 1.75rem;
   border-left: 1px solid #d8d1c2;
   background-color: #faf7f0;
 
   overflow-y: auto;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .heading {

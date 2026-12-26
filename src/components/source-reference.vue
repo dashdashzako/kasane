@@ -13,7 +13,8 @@ defineProps<{ reference: Reference }>()
     {{ ' ' }}
     <template v-if="reference.page">“{{ reference.title }}.”</template>
     <template v-else>
-      <cite>{{ reference.title }}</cite> {{ reference.titleKanji }}.
+      <cite>{{ reference.title }}</cite> <span lang="ja">{{ reference.titleKanji }}</span
+      >.
     </template>
     <template v-if="reference.date">{{ ` ${reference.date}. ` }}</template>
     {{ reference.location }}.

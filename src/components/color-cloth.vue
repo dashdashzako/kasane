@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 
 import type { Color } from '@/data/colors'
 
+import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { families, inkFor, romajiOf, traitsOf } from '@/data/color-science'
 
@@ -49,8 +50,8 @@ const onClick = (event: MouseEvent, color: Color) => {
   }
 }
 
-const labelOf = ({ hepburn, kanji, reading }: Color) =>
-  `${kanji} ${reading}${worn.includes(hepburn) ? ', worn' : ''}`
+const isNamedInJapanese = ({ hepburn }: Color) =>
+  orientation === 'vertical' && !worn.includes(hepburn)
 
 const rows = computed(() =>
   orientation === 'horizontal'
@@ -88,7 +89,9 @@ const tip = computed(() => {
       :role="row.family ? 'group' : undefined"
       :aria-label="row.family?.label"
     >
-      <span v-if="row.family" class="family" aria-hidden="true">{{ row.family.kanji }}</span>
+      <span v-if="row.family" class="family" aria-hidden="true" lang="ja">{{
+        row.family.kanji
+      }}</span>
       <ol>
         <li
           v-for="color in row.colors"
@@ -106,7 +109,8 @@ const tip = computed(() => {
           <router-link
             :id="color.hepburn"
             :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
-            :aria-label="orientation === 'vertical' ? labelOf(color) : undefined"
+            :lang="isNamedInJapanese(color) ? 'ja' : undefined"
+            :aria-label="isNamedInJapanese(color) ? `${color.kanji} ${color.reading}` : undefined"
             :aria-current="color.hepburn === selected ? 'true' : undefined"
             :aria-describedby="color.hepburn === tip?.color.hepburn ? 'colour-tip' : undefined"
             :draggable="orientation === 'horizontal' ? false : undefined"
@@ -115,10 +119,14 @@ const tip = computed(() => {
             @dragstart="onDragStart($event, color)"
           >
             <template v-if="orientation === 'horizontal'">
-              <span class="kanji">{{ color.kanji }}</span>
-              <span class="reading">{{ color.reading }}</span>
+              <span class="kanji" lang="ja">{{ color.kanji }}</span>
+              <span class="reading" lang="ja">{{ color.reading }}</span>
               <span v-if="worn.includes(color.hepburn)" class="note">worn</span>
             </template>
+            <VisuallyHidden v-else-if="worn.includes(color.hepburn)">
+              <span lang="ja">{{ color.kanji }} {{ color.reading }}</span
+              >, worn
+            </VisuallyHidden>
           </router-link>
         </li>
       </ol>
@@ -131,7 +139,7 @@ const tip = computed(() => {
         :style="{ '--place': tip.place }"
       >
         <span class="swatch" :style="{ backgroundColor: tip.color.hex }" />
-        <span class="kanji">
+        <span class="kanji" lang="ja">
           <ruby
             >{{ tip.color.kanji }}<rp>(</rp><rt>{{ tip.color.reading }}</rt
             ><rp>)</rp></ruby
@@ -160,6 +168,7 @@ li {
 
   background-color: var(--color);
   color: var(--ink);
+  forced-color-adjust: none;
 }
 
 a {
@@ -267,6 +276,7 @@ a {
 
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+    forced-color-adjust: none;
   }
 
   .kanji {

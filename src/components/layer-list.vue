@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import type { Layers, Trying } from '@/composables/use-layers'
 
 import HexCode from '@/components/hex-code.vue'
+import MixedText from '@/components/mixed-text.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { inkFor, romajiOf } from '@/data/color-science'
@@ -99,10 +100,10 @@ const noteOf = (index: number) => {
           :style="{ backgroundColor: color?.hex, color: color ? inkFor(color.hex) : undefined }"
         />
         <span class="names">
-          <span v-if="color" class="kanji">{{ color.kanji }}</span>
+          <span v-if="color" class="kanji" lang="ja">{{ color.kanji }}</span>
           <span v-else class="muted">Empty</span>
           <span v-if="!compact" class="muted">
-            {{ noteOf(index) }}
+            <MixedText :text="noteOf(index)" />
           </span>
         </span>
       </component>
@@ -221,6 +222,7 @@ li {
 
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+  forced-color-adjust: none;
 
   &.empty {
     box-shadow: none;
