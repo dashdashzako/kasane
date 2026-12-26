@@ -35,21 +35,20 @@ const emit = defineEmits<{
 
 const list = useTemplateRef('list')
 
-const moves = computed(() => [
-  { direction: 'up', isPossible: open > 0, path: 'M12 19V5M6 11l6-6 6 6', to: open - 1 },
-  {
-    direction: 'down',
-    isPossible: open < layers.length - 1,
-    path: 'M12 5v14M6 13l6 6 6-6',
-    to: open + 1,
-  },
-])
+const moves = [
+  { by: -1, direction: 'up', path: 'M12 19V5M6 11l6-6 6 6' },
+  { by: 1, direction: 'down', path: 'M12 5v14M6 13l6 6 6-6' },
+]
 
-const move = async ({ direction, isPossible, to }: (typeof moves.value)[number]) => {
-  if (isPossible) {
-    emit('move', open, to)
+const canMove = (to: number) => to >= 0 && to < layers.length
+
+const move = async (from: number, { by, direction }: (typeof moves)[number]) => {
+  const to = from + by
+
+  if (canMove(to)) {
+    emit('move', from, to)
     await nextTick()
-    list.value?.querySelector<HTMLElement>(`.moves .${direction}`)?.focus()
+    list.value?.children[to]?.querySelector<HTMLElement>(`.${direction}`)?.focus()
   }
 }
 
@@ -135,15 +134,15 @@ const noteOf = (index: number) => {
           </span>
         </span>
       </component>
-      <span v-if="isOpen(index)" class="moves">
+      <span v-if="!readonly" class="moves">
         <button
           v-for="item in moves"
           :key="item.direction"
           type="button"
           :class="item.direction"
-          :aria-disabled="!item.isPossible"
+          :aria-disabled="!canMove(index + item.by)"
           :aria-label="`Move layer ${index + 1} ${item.direction}`"
-          @click="move(item)"
+          @click="move(index, item)"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path :d="item.path" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -179,6 +178,8 @@ const noteOf = (index: number) => {
 }
 
 li {
+  position: relative;
+
   display: flex;
   align-items: center;
 
@@ -365,13 +366,22 @@ li {
   }
 }
 
-.compact .open .hex :deep(svg) {
+.compact li:is(.open, :has(:focus-visible)) .hex :deep(svg) {
   display: none;
+}
+
+li:not(.open, :has(:focus-visible)) .moves {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.compact {
+  padding-block: 0.125rem;
 }
 
 .compact .moves {
   order: 1;
-  margin-left: -0.375rem;
+  margin: -0.125rem 0 -0.125rem -0.375rem;
 
   button {
     width: 2rem;

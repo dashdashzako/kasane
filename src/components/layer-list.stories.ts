@@ -31,6 +31,20 @@ export const Default: Story = {
   },
 }
 
+export const RowFocused: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const down = canvas.getByRole('button', { name: 'Move layer 1 down' })
+
+    await userEvent.tab()
+    await expect(canvas.getByRole('button', { name: /^Layer 1/ })).toHaveFocus()
+    await expect(getComputedStyle(down.parentElement!).clipPath).toBe('none')
+
+    await userEvent.tab()
+    await userEvent.tab()
+    await expect(down).toHaveFocus()
+  },
+}
+
 export const TryingAColour: Story = {
   args: { trying: 'colour' },
 }

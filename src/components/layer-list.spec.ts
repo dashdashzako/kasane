@@ -61,7 +61,7 @@ describe('<layer-list>', () => {
     expect(emitted('remove')).toEqual([[1]])
   })
 
-  it('moves the open layer up and down, as far as it can go', async () => {
+  it('moves any layer up and down, as far as it can go', async () => {
     const { emitted, getByRole } = render(LayerList, { props: { layers, open: 0 } })
     const button = (name: string) => getByRole('button', { name })
 
@@ -73,7 +73,12 @@ describe('<layer-list>', () => {
 
     await fireEvent.click(button('Move layer 1 down'))
 
-    expect(emitted('move')).toEqual([[0, 1]])
+    await fireEvent.click(button('Move layer 3 up'))
+
+    expect(emitted('move')).toEqual([
+      [0, 1],
+      [2, 1],
+    ])
   })
 
   it('drags a layer onto another one', async () => {
