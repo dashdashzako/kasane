@@ -3,6 +3,7 @@ import { type Color, findColorByHepburn } from './colors'
 export type TextId = 'donge' | 'masasuke' | 'nyokan'
 
 export type Reference = {
+  alias?: { title: string; titleKanji: string }
   author: string
   authorHref?: string
   date?: string
@@ -26,7 +27,7 @@ export const texts: readonly SourceText[] = [
     href: 'http://www.kariginu.jp/kikata/5-2.htm',
     id: 'masasuke',
     label: 'Late Heian',
-    location: 'Transcribed and tabulated by Hachijou Tadamoto',
+    location: 'Tabulated by Hachijou Tadamoto',
     title: 'Masasuke shouzokushou',
     titleKanji: '満佐須計装束抄',
   },
@@ -41,15 +42,16 @@ export const texts: readonly SourceText[] = [
     titleKanji: '女官飾抄',
   },
   {
+    alias: { title: 'Donge-in-dono shouzokushou', titleKanji: '曇華院殿装束抄' },
     author: 'Shoushuu, Princess (attributed)',
     date: 'Dated 1539',
-    href: 'https://rmda.kulib.kyoto-u.ac.jp/item/rb00006076',
+    href: 'https://doi.org/10.82748/rb00006076',
     id: 'donge',
     label: '1539',
     location: 'Manuscript copy of 1789, Hiramatsu Collection, Main Library, Kyoto University',
     note: 'The attribution is the library’s; the princess was born in 1552, after the date in the text.',
-    title: 'Donge-in-dono shouzokushou',
-    titleKanji: '曇花院殿装束抄',
+    title: 'Donge-in no miya kazarishou',
+    titleKanji: '曇花院宮餝抄',
   },
 ]
 

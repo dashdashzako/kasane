@@ -16,8 +16,11 @@ describe('<layering-details>', () => {
   it('names its source and links to it', () => {
     const { getByRole, getByText } = renderDetails('koubai-no-nioi', { text: 'donge' })
 
-    expect(getByText('Donge-in-dono shouzokushou')).not.toBeNull()
-    expect(getByRole('link', { name: /kyoto-u/ }).getAttribute('href')).toContain('rb00006076')
+    expect(getByText('Donge-in no miya kazarishou')).not.toBeNull()
+    expect(getByText('曇華院殿装束抄')).not.toBeNull()
+    expect(getByRole('link', { name: /doi\.org/ }).getAttribute('href')).toBe(
+      'https://doi.org/10.82748/rb00006076',
+    )
   })
 
   it('offers versions only when several texts have the layering', () => {
