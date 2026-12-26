@@ -50,6 +50,9 @@ const onClick = (event: MouseEvent, color: Color) => {
   }
 }
 
+const isNamedInJapanese = ({ hepburn }: Color) =>
+  orientation === 'vertical' && !worn.includes(hepburn)
+
 const rows = computed(() =>
   orientation === 'horizontal'
     ? [{ colors, family: undefined }]
@@ -106,6 +109,8 @@ const tip = computed(() => {
           <router-link
             :id="color.hepburn"
             :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
+            :lang="isNamedInJapanese(color) ? 'ja' : undefined"
+            :aria-label="isNamedInJapanese(color) ? `${color.kanji} ${color.reading}` : undefined"
             :aria-current="color.hepburn === selected ? 'true' : undefined"
             :aria-describedby="color.hepburn === tip?.color.hepburn ? 'colour-tip' : undefined"
             :draggable="orientation === 'horizontal' ? false : undefined"
@@ -118,9 +123,9 @@ const tip = computed(() => {
               <span class="reading" lang="ja">{{ color.reading }}</span>
               <span v-if="worn.includes(color.hepburn)" class="note">worn</span>
             </template>
-            <VisuallyHidden v-else>
+            <VisuallyHidden v-else-if="worn.includes(color.hepburn)">
               <span lang="ja">{{ color.kanji }} {{ color.reading }}</span
-              >{{ worn.includes(color.hepburn) ? ', worn' : '' }}
+              >, worn
             </VisuallyHidden>
           </router-link>
         </li>

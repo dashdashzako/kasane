@@ -74,6 +74,7 @@ describe('<color-cloth>', () => {
     const { container, getByRole } = renderCloth({ worn: ['aiiro'] })
 
     expect(getByRole('link', { name: '藍色 あいいろ, worn' })).not.toBeNull()
+    expect(getByRole('link', { name: '紅 くれない' }).lang).toBe('ja')
     expect(container.querySelectorAll('.worn')).toHaveLength(1)
   })
 
