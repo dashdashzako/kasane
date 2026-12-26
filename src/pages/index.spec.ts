@@ -129,6 +129,18 @@ describe('page', () => {
     expect(panel.getAllByRole('listitem').length).toBeGreaterThanOrEqual(6)
   })
 
+  it.each([
+    ['/', 'Kasane - Traditional Colors of Japan'],
+    ['/color/aiiro', 'Aiiro 藍色 - Kasane'],
+    ['/layerings', 'Traditional layerings - Kasane'],
+    ['/layerings/unknown', 'Traditional layerings - Kasane'],
+    ['/layerings/hana-yamabuki', 'Hana yamabuki 花山吹 - Kasane'],
+  ])('is titled after what it shows at %s', async (path, title) => {
+    await renderAt(path)
+
+    expect(document.title).toBe(title)
+  })
+
   it('has an anchor for the sources, on load and from the page', async () => {
     const { getAllByRole, getByRole } = await renderAt('/layerings#sources')
     const heading = getByRole('heading', { name: 'Sources' })
