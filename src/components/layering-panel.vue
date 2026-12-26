@@ -69,7 +69,7 @@ const hint = computed(() => {
 </script>
 
 <template>
-  <aside id="layering" class="panel" tabindex="-1" aria-labelledby="layering-title">
+  <aside class="panel" tabindex="-1" aria-labelledby="layering-title">
     <div class="heading">
       <h2 id="layering-title">Your layering</h2>
       <button

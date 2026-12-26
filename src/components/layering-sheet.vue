@@ -61,7 +61,7 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
 </script>
 
 <template>
-  <section id="layering" class="sheet" tabindex="-1" aria-labelledby="layering-title">
+  <section class="sheet" tabindex="-1" aria-labelledby="layering-title">
     <VisuallyHidden><h2 id="layering-title">Your layering</h2></VisuallyHidden>
     <LayeringOrigin
       v-if="origin && !readonly"

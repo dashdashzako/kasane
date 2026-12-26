@@ -152,8 +152,10 @@ watch(
   { flush: 'post' },
 )
 
+const LAYERING_ID = 'layering'
+
 const skipToLayering = () => {
-  document.getElementById('layering')?.focus()
+  document.getElementById(LAYERING_ID)?.focus()
 }
 
 const { supportsAnimations } = useBrowserCapabilities()
@@ -180,12 +182,16 @@ watchEffect(
 
 <template>
   <div class="kasane" :class="{ phone: isPhone }" @dragover="leave">
-    <a v-if="!isPhone || !layering" class="skip" href="#layering" @click.prevent="skipToLayering"
+    <a
+      v-if="!isPhone || !layering"
+      class="skip"
+      :href="`#${LAYERING_ID}`"
+      @click.prevent="skipToLayering"
       >Skip to your layering</a
     >
     <header>
-      <h1>
-        <ruby lang="ja">襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
+      <h1 lang="ja">
+        <ruby>襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
       </h1>
       <p v-if="!isPhone" class="subtitle">Traditional Colors of Japan</p>
       <nav class="views" aria-label="Views">
@@ -236,6 +242,7 @@ watchEffect(
 
     <LayeringPanel
       v-if="!isPhone"
+      :id="LAYERING_ID"
       class="panel"
       :can-clear="canClear"
       :can-redo="canRedo"
@@ -258,6 +265,7 @@ watchEffect(
     />
     <LayeringSheet
       v-else-if="!layering"
+      :id="LAYERING_ID"
       :can-clear="canClear"
       :can-undo="canUndo"
       :ideas="ideas"
