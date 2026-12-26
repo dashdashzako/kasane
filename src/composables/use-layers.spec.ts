@@ -170,6 +170,21 @@ describe('useLayers', () => {
     expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", null])
   })
 
+  it('clears the layers, and undoes it', () => {
+    const { canClear, clear, layers, shown, undo } = useLayers()
+
+    clear()
+
+    expect(layers.value).toEqual([null, null, null, null])
+    expect(shown.value.open).toBe(0)
+    expect(canClear.value).toBe(false)
+
+    undo()
+
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+    expect(canClear.value).toBe(true)
+  })
+
   describe('with a historical layering', () => {
     const yamabuki = { id: 'hana-yamabuki', text: 'masasuke' } as const
     const WORN = [...Array<string>(5).fill('anzuiro'), 'tokiwairo']
@@ -189,6 +204,19 @@ describe('useLayers', () => {
       expect(slugs(layers.value)).toEqual(WORN)
       expect(shown.value.trying).toBeNull()
       expect(origin.value).toMatchObject({ changed: 0, ref: yamabuki })
+    })
+
+    it('goes back to four empty layers when cleared, even on the next visit', async () => {
+      const { clear, layers, origin, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      clear()
+      await nextTick()
+
+      expect(layers.value).toEqual([null, null, null, null])
+      expect(origin.value).toBeNull()
+      expect(useLayers().layers.value).toHaveLength(4)
+      expect(useLayers().origin.value).toBeNull()
     })
 
     it('ignores one that does not exist', () => {

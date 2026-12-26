@@ -12,7 +12,12 @@ import LayeringIdeas from '@/components/layering-ideas.vue'
 import LayeringOrigin from '@/components/layering-origin.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 
-const { readonly = false, shown } = defineProps<{
+const {
+  canClear = false,
+  readonly = false,
+  shown,
+} = defineProps<{
+  canClear?: boolean
   canRedo: boolean
   canUndo: boolean
   ideas: readonly LayeringIdea[]
@@ -25,6 +30,7 @@ const { readonly = false, shown } = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  clear: []
   drop: [index: number]
   look: [idea: null | number]
   more: []
@@ -53,6 +59,15 @@ const hint = computed(() => {
   <aside class="panel" aria-labelledby="layering-title">
     <div class="heading">
       <h2 id="layering-title">Your layering</h2>
+      <button
+        v-if="!readonly"
+        type="button"
+        class="quiet clear"
+        :disabled="!canClear"
+        @click="emit('clear')"
+      >
+        Clear
+      </button>
       <HistoryButton kind="undo" :disabled="!canUndo" @click="emit('undo')" />
       <HistoryButton kind="redo" :disabled="!canRedo" @click="emit('redo')" />
     </div>
@@ -117,6 +132,11 @@ h2 {
   margin: 0;
   font-size: 1.625rem;
   font-weight: 400;
+}
+
+.clear {
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
 }
 
 .hint {

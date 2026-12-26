@@ -13,7 +13,12 @@ import LayeringIdeas from '@/components/layering-ideas.vue'
 import LayeringOrigin from '@/components/layering-origin.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 
-const { origin = null, readonly = false } = defineProps<{
+const {
+  canClear = false,
+  origin = null,
+  readonly = false,
+} = defineProps<{
+  canClear?: boolean
   canUndo: boolean
   ideas: readonly LayeringIdea[]
   layers: Layers
@@ -27,6 +32,7 @@ const { origin = null, readonly = false } = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  clear: []
   more: []
   restore: []
   select: [index: number]
@@ -90,6 +96,9 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
       @wear="emit('wear', $event)"
     >
       <template #actions>
+        <button type="button" class="quiet clear" :disabled="!canClear" @click="emit('clear')">
+          Clear
+        </button>
         <HistoryButton class="undo" kind="undo" :disabled="!canUndo" @click="emit('undo')" />
       </template>
     </LayeringIdeas>
@@ -149,6 +158,11 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
 
 .ideas {
   margin-top: 0.375rem;
+}
+
+.clear {
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
 }
 
 /* Under the copy icons of the list. */

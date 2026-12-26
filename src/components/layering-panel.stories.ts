@@ -16,6 +16,7 @@ const meta = {
   component: LayeringPanel,
   args: {
     canRedo: false,
+    canClear: true,
     canUndo: false,
     ideas,
     layers,
@@ -51,6 +52,7 @@ export const Default: Story = {
 
 export const TryingAnIdea: Story = {
   args: {
+    canClear: true,
     canUndo: true,
     shown: { layers: ideas[1]?.layers ?? [], open: 0, origin: null, trying: 'idea' },
   },
@@ -60,6 +62,7 @@ const cleared = [color('kokiiro'), null, null, null]
 
 export const EmptyLayer: Story = {
   args: {
+    canClear: true,
     canUndo: true,
     ideas: [],
     layers: cleared,

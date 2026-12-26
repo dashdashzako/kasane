@@ -36,6 +36,8 @@ const HISTORY_LENGTH = 50
 const same = (a: Layers, b: Layers) =>
   a.length === b.length && a.every((color, index) => color?.hepburn === b[index]?.hepburn)
 
+const EMPTY_LAYERS: Layers = Array.from({ length: LAYER_COUNT }, () => null)
+
 const sameRef = (a: LayeringRef | null, b: LayeringRef | null) =>
   a?.id === b?.id && a?.text === b?.text
 
@@ -259,8 +261,14 @@ export const useLayers = () => {
   }
 
   return {
+    canClear: computed(() => origin.value !== null || layers.value.some((color) => color)),
     canRedo: computed(() => future.value.length > 0),
     canUndo: computed(() => past.value.length > 0),
+    /** Back to four layers, all empty: also the way out of a historical layering. */
+    clear: () => {
+      commit({ layers: EMPTY_LAYERS, open: 0, origin: null })
+      turn.value = 0
+    },
     drop,
     ideas,
     layers,

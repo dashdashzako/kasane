@@ -49,8 +49,10 @@ const familyOf = new Map(cloth.map((color) => [color.hepburn, traitsOf(color.hex
 const isNarrowViewport = useMediaQuery('(max-width: 45rem)')
 const isPhone = computed(() => (layout ? layout === 'phone' : isNarrowViewport.value))
 const {
+  canClear,
   canRedo,
   canUndo,
+  clear,
   drop,
   ideas,
   layers,
@@ -271,6 +273,7 @@ watchEffect(
     <LayeringPanel
       v-if="!isPhone"
       class="panel"
+      :can-clear="canClear"
       :can-redo="canRedo"
       :can-undo="canUndo"
       :ideas="ideas"
@@ -278,6 +281,7 @@ watchEffect(
       :readonly="tab === 'layerings'"
       :shown="shown"
       :start="start"
+      @clear="clear"
       @drop="drop(take(), $event)"
       @look="tryIdea"
       @more="moreIdeas"
@@ -290,6 +294,7 @@ watchEffect(
     />
     <LayeringSheet
       v-else-if="!layering"
+      :can-clear="canClear"
       :can-undo="canUndo"
       :ideas="ideas"
       :layers="layers"
@@ -297,6 +302,7 @@ watchEffect(
       :origin="origin"
       :readonly="tab === 'layerings'"
       :start="start"
+      @clear="clear"
       @more="moreIdeas"
       @restore="restore"
       @select="select"

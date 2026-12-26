@@ -270,6 +270,25 @@ describe('<kasane-view>', () => {
       expect(collarOf(panel)).toBe(YAMABUKI)
     })
 
+    it.each(['desktop', 'phone'] as const)('is taken off with Clear on %s', async (layout) => {
+      const { getByRole, panel, rerender } = renderView({ layout, tab: 'layerings', today })
+
+      await fireEvent.click(getByRole('button', { name: /^花山吹/ }))
+
+      expect(panel.queryByRole('button', { name: 'Clear' })).toBeNull()
+
+      await rerender({ tab: 'colours' })
+      await fireEvent.click(panel.getByRole('button', { name: 'Clear' }))
+
+      expect(collarOf(panel)).toBe('Empty kimono collar')
+      expect(panel.getAllByRole('listitem')).toHaveLength(4)
+      expect(panel.getByRole('button', { name: 'Clear' }).hasAttribute('disabled')).toBe(true)
+
+      await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+    })
+
     it('tries the layering whose details are open, even after an undo', async () => {
       const { getByRole, panel } = renderView({
         layering: findLayering('hana-yamabuki'),
