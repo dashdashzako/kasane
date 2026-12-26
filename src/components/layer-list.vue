@@ -366,11 +366,13 @@ li {
   }
 }
 
-.compact li:is(.open, :has(:focus-visible)) .hex :deep(svg) {
+.compact li:has(:focus-visible) .hex :deep(svg),
+.compact:not(:has(:focus-visible)) .open .hex :deep(svg) {
   display: none;
 }
 
-li:not(.open, :has(:focus-visible)) .moves {
+li:not(.open, :has(:focus-visible)) .moves,
+.layers:has(:focus-visible) li:not(:has(:focus-visible)) .moves {
   position: absolute;
   clip-path: inset(50%);
 }
