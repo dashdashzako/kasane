@@ -1,23 +1,40 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import SourceReference from '@/components/source-reference.vue'
 import { bibliography } from '@/data/historical-layerings'
 
 const heading = useTemplateRef('heading')
 
-defineExpose({
-  /** Brings the credits into view, for the link above the layerings. */
-  show: () => {
-    heading.value?.scrollIntoView({ block: 'start' })
-    heading.value?.focus({ preventScroll: true })
-  },
-})
+const route = useRoute()
+
+const show = () => {
+  heading.value?.scrollIntoView({ block: 'start' })
+  heading.value?.focus({ preventScroll: true })
+}
+
+const showIfAddressed = () => {
+  if (route.hash === '#sources') {
+    show()
+  }
+}
+
+// The router does not scroll to anchors by itself.
+onMounted(showIfAddressed)
+watch(() => route.hash, showIfAddressed, { flush: 'post' })
+
+// For links to the address already open, which change nothing in it.
+defineExpose({ show })
 </script>
 
 <template>
-  <section class="sources" aria-labelledby="sources-title">
-    <h2 id="sources-title" ref="heading" tabindex="-1">Sources</h2>
+  <section class="sources" aria-labelledby="sources">
+    <h2 id="sources" ref="heading" tabindex="-1">
+      <router-link :to="{ name: '/layerings', hash: '#sources' }" @click="show"
+        >Sources</router-link
+      >
+    </h2>
     <p>These layerings come from three Japanese court dress manuals.</p>
     <ul>
       <li v-for="reference in bibliography" :key="reference.href">
@@ -50,6 +67,16 @@ h2 {
 
   &:focus {
     outline: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 

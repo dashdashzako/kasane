@@ -108,4 +108,24 @@ describe('page', () => {
     expect(router.currentRoute.value.path).toBe('/')
     expect(panel.getAllByRole('listitem').length).toBeGreaterThanOrEqual(6)
   })
+
+  it('has an anchor for the sources, on load and from the page', async () => {
+    const { getAllByRole, getByRole } = await renderAt('/layerings#sources')
+    const heading = getByRole('heading', { name: 'Sources' })
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView)
+
+    expect(heading.id).toBe('sources')
+    expect(scrollIntoView.mock.contexts).toEqual([heading])
+
+    const [top] = getAllByRole('link', { name: 'Sources' })
+
+    expect(top?.getAttribute('href')).toBe('/layerings#sources')
+
+    // The address is already this one: the link still has to scroll back.
+    await fireEvent.click(top as HTMLElement)
+    await flushPromises()
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(2)
+    expect(document.activeElement).toBe(heading)
+  })
 })

@@ -1,9 +1,13 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { render } from '@testing-library/vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { bibliography } from '@/data/historical-layerings'
+import router from '@/router'
 
 import LayeringSeasons from './layering-seasons.vue'
+
+const renderSeasons = () =>
+  render(LayeringSeasons, { global: { plugins: [router] }, props: { current: 'winter' } })
 
 describe('<layering-seasons>', () => {
   beforeEach(() => {
@@ -11,7 +15,7 @@ describe('<layering-seasons>', () => {
   })
 
   it('starts with the season in progress', () => {
-    const { getAllByRole } = render(LayeringSeasons, { props: { current: 'winter' } })
+    const { getAllByRole } = renderSeasons()
     const headings = getAllByRole('heading').map(({ textContent }) => textContent)
 
     expect(headings[0]).toContain('From the tenth month')
@@ -19,8 +23,8 @@ describe('<layering-seasons>', () => {
     expect(headings[headings.length - 1]).toBe('Sources')
   })
 
-  it('lists every source as a reference, in alphabetical order', async () => {
-    const { container, getByRole } = render(LayeringSeasons, { props: { current: 'winter' } })
+  it('lists every source as a reference, in alphabetical order', () => {
+    const { container, getByRole } = renderSeasons()
 
     const references = [...container.querySelectorAll('.sources li')].map(({ textContent }) =>
       textContent?.replace(/\s+/g, ' ').trim(),
@@ -41,10 +45,5 @@ describe('<layering-seasons>', () => {
     for (const { href } of bibliography) {
       expect(getByRole('link', { name: href }).getAttribute('href')).toBe(href)
     }
-
-    await fireEvent.click(getByRole('button', { name: 'Sources' }))
-
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce()
-    expect(document.activeElement).toBe(getByRole('heading', { name: 'Sources' }))
   })
 })

@@ -83,7 +83,9 @@ watch(
     <div ref="scroller" class="scroller">
       <p class="credit">
         {{ historicalLayerings.length }} layerings from three court dress manuals.
-        <button type="button" @click="sources?.show()">Sources</button>
+        <router-link :to="{ name: '/layerings', hash: '#sources' }" @click="sources?.show()"
+          >Sources</router-link
+        >
       </p>
 
       <section v-for="season in shown" :key="season.id" :aria-labelledby="`season-${season.id}`">
@@ -147,16 +149,11 @@ watch(
   font-size: 0.875rem;
   color: #5b5750;
 
-  button {
+  a {
     padding: 0.375rem 0.25rem;
 
-    border: 0;
-    background: transparent;
     color: #2b2b2b;
-    font: inherit;
-    text-decoration: underline;
     text-underline-offset: 0.2em;
-    cursor: pointer;
   }
 }
 
