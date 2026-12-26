@@ -41,9 +41,11 @@ in the Playwright image pinned in `.github/workflows/ci.yml`, so they never depe
 Locally, `pnpm run test:storybook` skips the comparison (set `CI=true` to run it anyway; macOS and
 Windows captures are git-ignored).
 
-- When the "Storybook and visual regression" job fails, download its `visual-regression-report`
-  artifact: `.vitest-attachments/` holds the actual and diff images, and
-  `npx vite preview --outDir vitest-report` opens the Vitest report.
+- When the "Storybook and visual regression" job fails, a comment on the pull request links to the
+  Vitest report: open a failed story to compare the reference, the new screenshot and the
+  difference. The report is a second Cloudflare preview, deleted when the pull request is closed.
+  Pull requests from forks have no link: unzip the `visual-regression-report` artifact of the job
+  in `vitest-report/` and run `npx vite preview --outDir vitest-report`.
 - When the new screenshots are the right ones, add the `update-screenshots` label to the pull
   request. The "Update visual references" workflow commits the new references to the branch and
   runs CI again.
