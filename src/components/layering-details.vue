@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 
 import KimonoSleeve from '@/components/kimono-sleeve.vue'
+import MixedText from '@/components/mixed-text.vue'
 import SourceReference from '@/components/source-reference.vue'
+import VisuallyHidden from '@/components/visually-hidden.vue'
 import {
   caveatOf,
   type HistoricalLayering,
@@ -73,21 +75,27 @@ const noteOf = (index: number) => {
       <router-link class="quiet" :to="{ name: '/layerings' }">All layerings</router-link>
       <router-link
         class="quiet previous"
-        :aria-label="`Previous: ${neighbours.previous.kanji}`"
         :to="{ name: '/layerings/[id]', params: { id: neighbours.previous.id } }"
-        >← <template v-if="!compact">{{ neighbours.previous.kanji }}</template></router-link
+        ><span aria-hidden="true">{{ compact ? '←' : '←\u00a0' }}</span
+        ><VisuallyHidden>Previous:</VisuallyHidden>{{ ' '
+        }}<component :is="compact ? VisuallyHidden : 'span'" lang="ja">{{
+          neighbours.previous.kanji
+        }}</component></router-link
       >
       <router-link
         class="quiet"
-        :aria-label="`Next: ${neighbours.next.kanji}`"
         :to="{ name: '/layerings/[id]', params: { id: neighbours.next.id } }"
-        ><template v-if="!compact">{{ neighbours.next.kanji }}</template> →</router-link
+        ><VisuallyHidden>Next:</VisuallyHidden>{{ ' '
+        }}<component :is="compact ? VisuallyHidden : 'span'" lang="ja">{{
+          neighbours.next.kanji
+        }}</component
+        ><span aria-hidden="true">{{ compact ? '→' : '\u00a0→' }}</span></router-link
       >
     </nav>
 
     <div class="body">
       <div class="text">
-        <h2>{{ layering.kanji }}</h2>
+        <h2 lang="ja">{{ layering.kanji }}</h2>
         <p class="name">{{ layering.name }}</p>
         <p class="muted">{{ layering.gloss }}</p>
 
@@ -125,20 +133,20 @@ const noteOf = (index: number) => {
         <li v-for="(robe, index) in robes" :key="index">
           <span class="dot" :style="{ backgroundColor: robe.color.hex }" />
           <span class="robe">
-            <span>{{ robe.name }}</span>
-            <span class="muted">{{ noteOf(index) }}</span>
+            <span lang="ja">{{ robe.name }}</span>
+            <span class="muted"><MixedText :text="noteOf(index) ?? ''" /></span>
           </span>
-          <span class="muted">{{ robe.color.kanji }}</span>
+          <span class="muted" lang="ja">{{ robe.color.kanji }}</span>
           <code>{{ robe.color.hex }}</code>
         </li>
       </ol>
 
       <div class="facts">
         <h3>When</h3>
-        <p>{{ whenOf(layering, version) }}</p>
+        <p><MixedText :text="whenOf(layering, version)" /></p>
         <h3>Source</h3>
         <p><SourceReference :reference="source" /></p>
-        <p class="caveat">{{ caveatOf(version) }}</p>
+        <p class="caveat"><MixedText :text="caveatOf(version)" /></p>
       </div>
     </div>
   </article>
@@ -310,6 +318,10 @@ p {
     vertical-align: middle;
     border-radius: 50%;
     background-color: currentColor;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 }
 
@@ -371,6 +383,7 @@ p {
 
     border-radius: 50%;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 14%);
+    forced-color-adjust: none;
   }
 
   .robe {

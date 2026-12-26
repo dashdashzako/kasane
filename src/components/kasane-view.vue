@@ -152,6 +152,10 @@ watch(
   { flush: 'post' },
 )
 
+const skipToLayering = () => {
+  document.getElementById('layering')?.focus()
+}
+
 const { supportsAnimations } = useBrowserCapabilities()
 
 let isFirstScroll = true
@@ -176,9 +180,12 @@ watchEffect(
 
 <template>
   <div class="kasane" :class="{ phone: isPhone }" @dragover="leave">
+    <a v-if="!isPhone || !layering" class="skip" href="#layering" @click.prevent="skipToLayering"
+      >Skip to your layering</a
+    >
     <header>
       <h1>
-        <ruby>襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
+        <ruby lang="ja">襲<rp>(</rp><rt>かさね</rt><rp>)</rp></ruby>
       </h1>
       <p v-if="!isPhone" class="subtitle">Traditional Colors of Japan</p>
       <nav class="views" aria-label="Views">
@@ -284,6 +291,23 @@ watchEffect(
   overflow: hidden;
 }
 
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+
+  padding: 0.625rem 1rem;
+
+  border-radius: 0.625rem;
+  background-color: #2b2b2b;
+  color: #f5f1e8;
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
 header {
   grid-area: header;
 
@@ -363,6 +387,7 @@ h1 rt {
   }
 
   .tabs {
+    flex: none;
     padding: 0.25rem 0.625rem 0.5rem;
   }
 
@@ -372,6 +397,14 @@ h1 rt {
 
   .scrolling {
     overflow-y: auto;
+  }
+
+  @media (max-height: 30rem) {
+    overflow-y: auto;
+
+    .cloth {
+      min-height: min(15rem, 70dvh);
+    }
   }
 }
 </style>

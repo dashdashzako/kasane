@@ -24,8 +24,8 @@ describe('page', () => {
     const links = getAllByRole('link')
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(links).toHaveLength(452 + 2)
-    expect(links.slice(2).some((link) => link.hasAttribute('aria-current'))).toBe(false)
+    expect(links).toHaveLength(452 + 3)
+    expect(links.slice(3).some((link) => link.hasAttribute('aria-current'))).toBe(false)
   })
 
   it('shows the colour of the address', async () => {

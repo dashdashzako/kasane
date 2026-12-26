@@ -69,7 +69,7 @@ const hint = computed(() => {
 </script>
 
 <template>
-  <aside class="panel" aria-labelledby="layering-title">
+  <aside id="layering" class="panel" tabindex="-1" aria-labelledby="layering-title">
     <div class="heading">
       <h2 id="layering-title">Your layering</h2>
       <button
@@ -136,6 +136,10 @@ const hint = computed(() => {
   background-color: #faf7f0;
 
   overflow-y: auto;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 .heading {

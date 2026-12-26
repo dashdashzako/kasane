@@ -36,6 +36,7 @@ const stripes = computed(() =>
   overflow: hidden;
 
   border-radius: 0.25rem;
+  forced-color-adjust: none;
 }
 
 .swatch > span {

@@ -36,10 +36,27 @@ describe('<kasane-view>', () => {
     const { getAllByRole, getByRole, queryByRole } = renderView()
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    expect(getAllByRole('link')).toHaveLength(colors.length + 2)
+    expect(getAllByRole('link')).toHaveLength(colors.length + 3)
     expect(getByRole('heading', { level: 2, name: 'Your layering' })).not.toBeNull()
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()
   })
+
+  it.each(['desktop', 'phone'] as const)(
+    'skips the colours by keyboard on a %s',
+    async (layout) => {
+      const { getAllByRole, getByRole } = renderView({ layout })
+      const skip = getByRole('link', { name: 'Skip to your layering' })
+
+      expect(getAllByRole('link')[0]).toBe(skip)
+
+      await fireEvent.click(skip)
+
+      expect(
+        document.activeElement?.contains(getByRole('heading', { name: 'Your layering' })),
+      ).toBe(true)
+      expect(document.activeElement?.id).toBe('layering')
+    },
+  )
 
   it('names the colour under the pointer', async () => {
     const { container } = renderView()

@@ -19,7 +19,7 @@ const options = [
       :aria-pressed="family === option.value"
       @click="family = option.value"
     >
-      {{ option.kanji }}
+      <span lang="ja">{{ option.kanji }}</span>
     </button>
   </div>
 </template>

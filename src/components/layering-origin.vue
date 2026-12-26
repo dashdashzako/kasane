@@ -29,7 +29,8 @@ const status = computed(() => {
 <template>
   <div class="origin">
     <p>
-      {{ origin.layering.kanji }} <span class="name">{{ origin.layering.name }}</span>
+      <span lang="ja">{{ origin.layering.kanji }}</span
+      >{{ ' ' }}<span class="name">{{ origin.layering.name }}</span>
       <span class="status">{{ status }}</span>
     </p>
     <template v-if="!readonly && !trying">
