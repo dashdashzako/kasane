@@ -1189,8 +1189,8 @@ export const caveatOf = (version: Version) => {
 }
 
 /**
- * The season in progress. The court followed a lunar calendar, a month or so behind the Gregorian one: the
- * limits are rough.
+ * The season in progress. The court followed a lunar calendar, a month or so behind the Gregorian
+ * one: the limits are rough.
  */
 export const seasonAt = (date: Date): SeasonId => {
   const day = (date.getMonth() + 1) * 100 + date.getDate()

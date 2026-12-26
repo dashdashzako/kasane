@@ -66,13 +66,7 @@ ul {
   list-style: none;
 }
 
-/* A hanging indent, as in a bibliography: the authors stand out in the margin. */
-li {
-  padding-left: 2rem;
-  text-indent: -2rem;
-
-  + li {
-    margin-top: 0.5rem;
-  }
+li + li {
+  margin-top: 0.75rem;
 }
 </style>
