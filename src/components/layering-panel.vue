@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import type { Layers, Origin, Trying } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
@@ -48,6 +48,13 @@ const { dragged } = useLayerDrag()
 
 /** The rows there were when the pointer came to the ideas, until it leaves them. */
 const held = ref(0)
+
+watch(
+  () => readonly,
+  () => {
+    held.value = 0
+  },
+)
 
 /**
  * The rows to keep room for. An idea has fewer layers than most historical layerings: if trying

@@ -284,6 +284,15 @@ li {
   color: #5b5750;
 }
 
+.compact .hex :deep(.tip-area) {
+  top: 50%;
+  right: 100%;
+  bottom: auto;
+  left: auto;
+
+  transform: translateY(-50%);
+}
+
 .hex {
   font-size: 0.75rem;
 }

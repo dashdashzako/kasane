@@ -47,8 +47,12 @@ const shown = computed(() =>
   compact ? groups.value.filter(({ id }) => id === chosen.value) : groups.value,
 )
 
-const isWorn = ({ id }: HistoricalLayering) => origin?.layering.id === id && origin.changed === 0
-const isChanged = ({ id }: HistoricalLayering) => origin?.layering.id === id && origin.changed > 0
+const isWorn = (layering: HistoricalLayering) =>
+  origin?.changed === 0 &&
+  origin.ref.id === layering.id &&
+  origin.ref.text === versionOf(layering).text
+const isChanged = (layering: HistoricalLayering) =>
+  origin?.ref.id === layering.id && !isWorn(layering)
 
 const scroller = useTemplateRef('scroller')
 const sources = useTemplateRef('sources')

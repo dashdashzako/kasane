@@ -70,6 +70,16 @@ describe('whenOf', () => {
     ['murasaki-no-nioi', 'masasuke', 'From the Gosechi dances to spring.'],
     ['fuji', 'nyokan', 'In the third and fourth months.'],
     ['fuji', 'donge', 'This text gives no season. The older text does: from the fourth month.'],
+    [
+      'kaba-zakura',
+      'donge',
+      'This text gives no season. The older text does: until the third month.',
+    ],
+    [
+      'utsuroi-giku',
+      'donge',
+      'This text gives no season. The older text does: from the tenth month to the Gosechi dances.',
+    ],
     ['yamabuki', 'donge', 'This text gives no season. Placed with 山吹の匂, a close name.'],
     ['rindou', 'donge', 'This text gives no season, and no older text has this name.'],
   ])('says when to wear %s after %s', (id, text, expected) => {

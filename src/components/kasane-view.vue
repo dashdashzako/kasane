@@ -88,12 +88,13 @@ const refOf = (item: HistoricalLayering, of?: string): LayeringRef => ({
 
 const opened = computed(() => (layering ? refOf(layering, text) : null))
 
-const isOpenedWorn = computed(
+const isOpenedOrigin = computed(
   () =>
-    origin.value?.changed === 0 &&
+    origin.value !== null &&
     origin.value.ref.id === opened.value?.id &&
     origin.value.ref.text === opened.value.text,
 )
+const isOpenedWorn = computed(() => isOpenedOrigin.value && origin.value?.changed === 0)
 
 // The collar shows the layering whose details are open, or the one under the pointer. It is
 // tried again when the layers change, as undoing puts what is tried aside.
@@ -118,10 +119,11 @@ watch([opened, () => tab], () => {
   looked.value = null
   previewed.value = null
   tryColor(null)
+  tryIdea(null)
 })
 
 const recolour = () => {
-  if (opened.value && !isOpenedWorn.value) {
+  if (opened.value && !isOpenedOrigin.value) {
     wearLayering(opened.value)
   }
 

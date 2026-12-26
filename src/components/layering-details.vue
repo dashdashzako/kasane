@@ -150,6 +150,7 @@ const noteOf = (index: number) => {
 
 <style scoped>
 .details {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -313,6 +314,19 @@ p {
     vertical-align: middle;
     border-radius: 50%;
     background-color: currentColor;
+  }
+}
+
+@container (width < 34rem) {
+  .body {
+    grid-template: 'text' 'sleeve' 'facts' / minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .sleeve {
+    position: static;
+    height: 18rem;
+    margin-top: 0.75rem;
   }
 }
 

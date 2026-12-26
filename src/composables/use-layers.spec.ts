@@ -219,6 +219,30 @@ describe('useLayers', () => {
       expect(useLayers().origin.value).toBeNull()
     })
 
+    it('opens a layer that is still there when another tab shortens the list', async () => {
+      const here = useLayers()
+      here.wearLayering(yamabuki)
+      here.select(5)
+      await nextTick()
+
+      const stored = JSON.stringify(['kokiiro', 'kurenai', 'aiiro', 'shiro'])
+      localStorage.setItem('kasane:layers', stored)
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'kasane:layers',
+          newValue: stored,
+          storageArea: localStorage,
+        }),
+      )
+      await nextTick()
+
+      expect(here.shown.value.open).toBe(3)
+
+      here.place(color('moegi'))
+
+      expect(slugs(here.layers.value)).toEqual(['kokiiro', 'kurenai', 'aiiro', 'moegi'])
+    })
+
     it('ignores one that does not exist', () => {
       const { layers, wearLayering } = useLayers()
 

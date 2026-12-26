@@ -1168,8 +1168,10 @@ export const whenOf = (layering: HistoricalLayering, version: Version) => {
     return `This text gives no season. Placed with ${near.kanji}, a close name.`
   }
 
-  return layering.versions.length > 1
-    ? `This text gives no season. The older text does: ${label.replace(/^./, (first) => first.toLowerCase())}.`
+  const oldest = layering.versions[0]!
+
+  return oldest !== version
+    ? `This text gives no season. The older text does: ${(oldest.when ?? label).replace(/^./, (first) => first.toLowerCase())}.`
     : 'This text gives no season, and no older text has this name.'
 }
 

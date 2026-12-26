@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { type ComponentPublicInstance, computed, ref, useTemplateRef, watch } from 'vue'
 
 import type { Layers, Origin } from '@/composables/use-layers'
 import type { Color } from '@/data/colors'
@@ -15,6 +15,8 @@ import VisuallyHidden from '@/components/visually-hidden.vue'
 
 const {
   canClear = false,
+  layers,
+  open,
   origin = null,
   readonly = false,
 } = defineProps<{
@@ -44,6 +46,22 @@ const linings = computed(() => origin?.robes.map(({ lining }) => lining?.color ?
 
 // Short screens keep their room for the colours, until the ideas are asked for.
 const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
+
+const list = useTemplateRef<ComponentPublicInstance>('list')
+
+const revealOpenLayer = () => {
+  const box: HTMLElement | undefined = list.value?.$el
+  const row = box?.children[open]
+
+  if (box && row) {
+    const outer = box.getBoundingClientRect()
+    const inner = row.getBoundingClientRect()
+
+    box.scrollTop += Math.min(0, inner.top - outer.top) + Math.max(0, inner.bottom - outer.bottom)
+  }
+}
+
+watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
 </script>
 
 <template>
@@ -77,6 +95,7 @@ const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
       </div>
       <LayerList
         v-else
+        ref="list"
         class="list"
         compact
         :layers="layers"

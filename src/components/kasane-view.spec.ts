@@ -308,6 +308,64 @@ describe('<kasane-view>', () => {
       expect(collarOf(panel)).toBe(YAMABUKI)
     })
 
+    it('keeps the changes when its colours are changed again from its details', async () => {
+      const { getByRole, panel, rerender } = renderView({
+        layering: findLayering('hana-yamabuki'),
+        tab: 'layerings',
+        today,
+      })
+
+      await fireEvent.click(getByRole('button', { name: 'Change its colours' }))
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+
+      await rerender({ layering: undefined, tab: 'colours' })
+      await fireEvent.click(linkTo('aiiro'))
+      await rerender({ layering: findLayering('hana-yamabuki'), tab: 'layerings' })
+      await fireEvent.click(getByRole('button', { name: 'Change its colours' }))
+      await rerender({ layering: undefined, tab: 'colours' })
+
+      expect(panel.getByText('1 layer changed')).not.toBeNull()
+    })
+
+    it('marks a layering only when the version of its tile is worn', async () => {
+      const { getByRole, rerender } = renderView({
+        layering: findLayering('koubai-no-nioi'),
+        tab: 'layerings',
+        text: 'nyokan',
+        today,
+      })
+
+      await fireEvent.click(getByRole('button', { name: 'Wear it' }))
+      await rerender({ layering: undefined, text: undefined })
+
+      const tile = getByRole('button', { name: /^紅梅の匂/ })
+
+      expect(tile.getAttribute('aria-pressed')).toBe('false')
+      expect(tile.classList).toContain('changed')
+
+      await fireEvent.click(tile)
+
+      expect(tile.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('drops the idea being tried when the page changes under the pointer', async () => {
+      const { getByRole, panel, rerender } = renderView({ today })
+      const before = collarOf(panel)
+
+      await fireEvent.pointerEnter(panel.getByRole('button', { name: /^Quiet/ }))
+
+      expect(collarOf(panel)).not.toBe(before)
+
+      await rerender({ tab: 'layerings' })
+
+      expect(collarOf(panel)).toBe(before)
+
+      await fireEvent.pointerEnter(getByRole('button', { name: /^花山吹/ }))
+
+      expect(collarOf(panel)).toBe(YAMABUKI)
+    })
+
     it('lists one season at a time on phones, and wears on tap', async () => {
       const { container, getByRole, queryByRole } = renderView({
         layout: 'phone',

@@ -92,7 +92,8 @@ export const useLayers = () => {
   )
 
   const firstEmpty = layers.value.findIndex((color) => !color)
-  const open = ref(firstEmpty < 0 ? DEFAULT_OPEN : firstEmpty)
+  const chosen = ref(firstEmpty < 0 ? DEFAULT_OPEN : firstEmpty)
+  const open = computed(() => Math.min(chosen.value, layers.value.length - 1))
 
   const past = shallowRef<Step[]>([])
   const future = shallowRef<Step[]>([])
@@ -109,7 +110,7 @@ export const useLayers = () => {
 
   const show = (step: Step) => {
     stored.value = step.layers.map((color) => color?.hepburn ?? null)
-    open.value = step.open
+    chosen.value = step.open
     origin.value = step.origin
     triedColor.value = null
     triedIdea.value = null
@@ -228,7 +229,7 @@ export const useLayers = () => {
   }))
 
   const select = (index: number) => {
-    open.value = index
+    chosen.value = index
     turn.value = 0
   }
 
