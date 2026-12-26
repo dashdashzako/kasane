@@ -24,9 +24,7 @@ const {
   canUndo: boolean
   ideas: readonly LayeringIdea[]
   layers: Layers
-  /** Only shows the layers, without the means to change their colours. */
   readonly?: boolean
-  /** The layers to draw: the ones worn, or what is being tried on. */
   shown: { layers: Layers; open: number; origin: null | Origin; trying: Trying }
   start: Color | null
 }>()
@@ -46,7 +44,6 @@ const emit = defineEmits<{
 
 const { dragged } = useLayerDrag()
 
-/** The rows there were when the pointer came to the ideas, until it leaves them. */
 const held = ref(0)
 
 watch(
@@ -56,10 +53,6 @@ watch(
   },
 )
 
-/**
- * The rows to keep room for. An idea has fewer layers than most historical layerings: if trying
- * or wearing it shortened the list, the ideas would slip away from under the pointer.
- */
 const rows = computed(() => Math.max(layers.length, held.value))
 
 const linings = computed(() => shown.origin?.robes.map(({ lining }) => lining?.color ?? null))
@@ -182,7 +175,6 @@ h2 {
 }
 
 .list {
-  /* As many rows of 3rem, 0.125rem apart. */
   min-height: calc(var(--rows) * 3.125rem - 0.125rem);
   margin-top: 0.625rem;
 }

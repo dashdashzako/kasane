@@ -3,7 +3,6 @@ import { useClipboard } from '@vueuse/core'
 
 const { hexCode, tipDuration = 1500 } = defineProps<{
   hexCode: string
-  /** How long the tooltip tells that the code is copied, in milliseconds. */
   tipDuration?: number
 }>()
 
@@ -28,7 +27,6 @@ const { copied, copy, isSupported } = useClipboard({ copiedDuring: tipDuration, 
         />
       </svg>
     </button>
-    <!-- Always there, so that screen readers announce what appears in it. -->
     <span class="tip-area" role="status">
       <Transition><span v-if="copied" class="tip">Copied</span></Transition>
     </span>
@@ -44,7 +42,6 @@ const { copied, copy, isSupported } = useClipboard({ copiedDuring: tipDuration, 
   flex: none;
 }
 
-/* The text gives this one its width, so its background needs no margin on the sides. */
 button {
   gap: 0.5rem;
   padding: 0 0.375rem;

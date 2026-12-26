@@ -17,15 +17,10 @@ const {
   robes = [],
   trying = null,
 } = defineProps<{
-  /** Smaller rows without romaji, dragging nor remove buttons, for phones. */
   compact?: boolean
-  /** Outer collar first; `null` for an empty layer. */
   layers: Layers
-  /** The layer that colours go into, counted from 0. */
   open: number
-  /** Only shows the layers, none open. */
   readonly?: boolean
-  /** What a historical text says of each layer. */
   robes?: readonly Robe[]
   trying?: Trying
 }>()
@@ -38,7 +33,6 @@ const emit = defineEmits<{
 
 const { allow, dragged, end, over, start } = useLayerDrag()
 
-/** The row a dragged layer comes from, until it is held over a layer: rows then show the result. */
 const isLifted = (index: number) =>
   dragged.value?.kind === 'layer' && dragged.value.index === index && over.value === null
 
@@ -157,7 +151,6 @@ li {
   }
 }
 
-/* While something is dragged, every row shows that it takes drops. */
 .receiving li {
   outline: 1px dashed #b5ad9e;
   outline-offset: -1px;
@@ -236,7 +229,6 @@ li {
   }
 }
 
-/* The same dot as on the collar: this layer is the open one. */
 .open .swatch::after {
   content: '';
   width: 0.375rem;
@@ -262,7 +254,6 @@ li {
 
 .kanji,
 .muted {
-  /* Hiding the overflow would cut the descenders: leave them room without moving the rows. */
   overflow: hidden;
   margin-bottom: -0.1875rem;
   padding-bottom: 0.1875rem;

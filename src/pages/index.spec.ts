@@ -24,7 +24,6 @@ describe('page', () => {
     const links = getAllByRole('link')
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    // The two links of the header come first.
     expect(links).toHaveLength(452 + 2)
     expect(links.slice(2).some((link) => link.hasAttribute('aria-current'))).toBe(false)
   })
@@ -62,7 +61,6 @@ describe('page', () => {
   it('keeps the view, and so the undo history, when a colour is picked', async () => {
     const { container } = await renderAt('/')
     const view = container.querySelector('.kasane')
-    // Looking up roles among the hundreds of links of the cloth takes seconds: stay in the panel.
     const panel = within(container.querySelector('aside') as HTMLElement)
 
     await fireEvent.click(document.getElementById('aiiro') as HTMLElement)
@@ -121,7 +119,6 @@ describe('page', () => {
 
     expect(top?.getAttribute('href')).toBe('/layerings#sources')
 
-    // The address is already this one: the link still has to scroll back.
     await fireEvent.click(top as HTMLElement)
     await flushPromises()
 

@@ -14,7 +14,6 @@ const color = (hepburn: string) => findColorByHepburn(hepburn) as Color
 const renderView = (props: InstanceType<typeof KasaneView>['$props'] = {}) => {
   const result = render(KasaneView, { props, global: { plugins: [router] } })
 
-  // Looking up roles among the hundreds of links of the cloth takes seconds: stay in the panel.
   return {
     ...result,
     panel: within(result.container.querySelector('aside, .sheet') as HTMLElement),
@@ -37,7 +36,6 @@ describe('<kasane-view>', () => {
     const { getAllByRole, getByRole, queryByRole } = renderView()
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain('襲')
-    // The two links of the header come first.
     expect(getAllByRole('link')).toHaveLength(colors.length + 2)
     expect(getByRole('heading', { level: 2, name: 'Your layering' })).not.toBeNull()
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()

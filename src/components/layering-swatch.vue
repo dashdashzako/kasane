@@ -4,7 +4,6 @@ import { computed } from 'vue'
 import type { Robe } from '@/data/historical-layerings'
 
 const { direction = 'column', robes } = defineProps<{
-  /** Robes from top to bottom, or from left to right, the outer one first. */
   direction?: 'column' | 'row'
   robes: readonly Robe[]
 }>()

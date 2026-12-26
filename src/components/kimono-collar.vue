@@ -17,18 +17,12 @@ const {
   step = 36,
   width = 360,
 } = defineProps<{
-  /** Hides the drawing from assistive technologies, when text beside it says the same. */
   decorative?: boolean
-  /** How far down the V of the outer collar goes. */
   depth?: number
   height?: number
-  /** Outer collar first; an empty layer (`null`) lets the next one show through. */
   layers: readonly (Color | null)[]
-  /** The lining that peeps out along the edge of each layer, if of another colour. */
   linings?: readonly (Color | null)[]
-  /** The layer to mark with a dot, counted from 0. */
   open?: number
-  /** Height of each inner collar band, for four layers. More layers share the same room. */
   step?: number
   width?: number
 }>()
@@ -38,7 +32,6 @@ const emit = defineEmits<{ drop: [index: number]; select: [index: number] }>()
 const { allow } = useLayerDrag()
 
 const onDragOver = (event: DragEvent, index: number) => {
-  // The small collars of the ideas take no drops.
   if (!decorative) {
     allow(event, index)
   }
@@ -46,13 +39,8 @@ const onDragOver = (event: DragEvent, index: number) => {
 
 const bandStep = computed(() => (step * (LAYER_COUNT - 1)) / Math.max(3, layers.length - 1))
 
-/** How much of a layer its lining covers. */
 const LINING = 0.2
 
-/**
- * Each inner layer is the same V, shifted up: only a band of it shows inside the outer one,
- * between two edges counted in layers.
- */
 const bandOf = (outer: number, inner: number) => {
   const middle = width / 2
   const tip = (layer: number) => depth - layer * bandStep.value
@@ -94,7 +82,6 @@ const bands = computed(() =>
   }),
 )
 
-/** A dot at the point of the open band, in the ink that reads best on what shows there. */
 const mark = computed(() => {
   if (open === undefined) {
     return null
@@ -116,7 +103,6 @@ const label = computed(() => {
 </script>
 
 <template>
-  <!-- The bands only answer the pointer: the layer list does the same from the keyboard. -->
   <svg
     class="collar"
     :class="{ divided: layers.length > LAYER_COUNT }"
@@ -161,7 +147,6 @@ const label = computed(() => {
   }
 }
 
-/* Repeated colours would melt into one. */
 .divided .band {
   stroke: rgb(0 0 0 / 14%);
   stroke-width: 0.6;

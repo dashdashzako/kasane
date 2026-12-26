@@ -5,10 +5,8 @@ import type { Robe } from '@/data/historical-layerings'
 
 const { label, robes } = defineProps<{ label: string; robes: readonly Robe[] }>()
 
-/** How much of a robe its lining covers. */
 const LINING = 7
 
-/** The outline of a sleeve that comes out by `reach` from under the outer one. */
 const outlineOf = (reach: number) => {
   const x = 205 - reach
   const y = 560 + reach * 0.72
@@ -21,7 +19,6 @@ const outlineOf = (reach: number) => {
   ].join(' ')
 }
 
-/** Inner robes reach further out, so they are drawn first. */
 const shapes = computed(() => {
   const step = Math.min(26, 156 / (robes.length - 1))
 

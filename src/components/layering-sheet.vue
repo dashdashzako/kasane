@@ -24,11 +24,8 @@ const {
   canUndo: boolean
   ideas: readonly LayeringIdea[]
   layers: Layers
-  /** The layer that colours go into, counted from 0. */
   open: number
-  /** The historical layering that the layers come from. */
   origin?: null | Origin
-  /** Only shows the collar and its name, beside the historical layerings. */
   readonly?: boolean
   start: Color | null
 }>()
@@ -44,7 +41,6 @@ const emit = defineEmits<{
 
 const linings = computed(() => origin?.robes.map(({ lining }) => lining?.color ?? null))
 
-// Short screens keep their room for the colours, until the ideas are asked for.
 const expanded = ref(useMediaQuery('(min-height: 47.5rem)').value)
 
 const list = useTemplateRef<ComponentPublicInstance>('list')
@@ -140,7 +136,6 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
   gap: 0.75rem;
 }
 
-/* Lists of more than four layers scroll, to leave room for the colours. */
 .list {
   flex: 1 1 13.375rem;
   overflow-y: auto;
@@ -168,7 +163,6 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
   }
 }
 
-/* A square as tall as the list, that shrinks first when the names and codes need the room. */
 .collar {
   flex: 0 1000 11.5rem;
   min-width: 6rem;
@@ -184,7 +178,6 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
   font-size: 0.8125rem;
 }
 
-/* Under the copy icons of the list. */
 .undo {
   margin-right: -0.4375rem;
 }

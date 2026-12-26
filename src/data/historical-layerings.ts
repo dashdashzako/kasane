@@ -2,31 +2,23 @@ import { type Color, findColorByHepburn } from './colors'
 
 export type TextId = 'donge' | 'masasuke' | 'nyokan'
 
-/** A bibliographic reference. */
 export type Reference = {
   author: string
-  /** A page about the author. */
   authorHref?: string
   date?: string
   href: string
-  /** The library, the site or the study it was read in. */
   location: string
-  /** What to know about the reference itself. */
   note?: string
-  /** A page of a site, whose title goes in quotes, rather than a work of its own. */
   page?: boolean
   title: string
-  /** The title in Japanese. */
   titleKanji?: string
 }
 
 export type SourceText = Reference & {
   id: TextId
-  /** Short name of the period, to choose between the versions of a layering. */
   label: string
 }
 
-/** The court dress manuals that the layerings come from, oldest first. */
 export const texts: readonly SourceText[] = [
   {
     author: 'Minamoto no Masasuke',
@@ -61,7 +53,6 @@ export const texts: readonly SourceText[] = [
   },
 ]
 
-/** Everything the page owes something to, in alphabetical order. */
 export const bibliography: readonly Reference[] = [
   {
     author: 'Bryant, Anthony J.',
@@ -79,7 +70,6 @@ export type SeasonId = 'autumn' | 'celebrations' | 'spring' | 'summer' | 'unknow
 
 export type Season = { id: SeasonId; kanji: string; label: string }
 
-/** The parts of the court year, in order, then what does not depend on it. */
 export const seasons: readonly Season[] = [
   { id: 'winter', kanji: '十月', label: 'From the tenth month' },
   { id: 'spring', kanji: '五節', label: 'From the Gosechi dances to spring' },
@@ -89,10 +79,6 @@ export const seasons: readonly Season[] = [
   { id: 'unknown', kanji: '不詳', label: 'Season unknown' },
 ]
 
-/**
- * The names of the texts, and the colour of this site that stands for each. The texts give no
- * shade, so the match is an interpretation.
- */
 const dyes = {
   'suou-dark': ['濃蘇芳', 'ebicha'],
   suou: ['蘇芳', 'suou'],
@@ -139,19 +125,13 @@ const dyes = {
   'shu-dark': ['濃朱', 'shinku'],
 } satisfies Record<string, [name: string, hepburn: string]>
 
-/** One text's account of a layering. Robes go from the outside in: `suou*2` is worn twice. */
 type Version = {
-  /** The unlined robe worn next to the skin, when the text gives one. */
   hitoe?: keyof typeof dyes
-  /** The lining of each robe, when it is not of the same colour. */
   linings?: string
-  /** For a text without seasons: the layering of a close name whose season it borrows. */
   near?: string
-  /** A doubt about the reading. */
   note?: string
   robes: string
   text: TextId
-  /** When the text says to wear it, if that is more precise than the season. */
   when?: string
 }
 
@@ -161,7 +141,6 @@ export type HistoricalLayering = {
   kanji: string
   name: string
   season: SeasonId
-  /** Oldest first. */
   versions: readonly Version[]
 }
 
@@ -1094,7 +1073,6 @@ export const historicalLayerings: readonly HistoricalLayering[] = [
   },
 ]
 
-/** A layering, as one of the texts gives it. */
 export type LayeringRef = { id: string; text: TextId }
 
 type Dyed = { color: Color; name: string }
@@ -1118,11 +1096,9 @@ const byId = new Map(historicalLayerings.map((layering) => [layering.id, layerin
 
 export const findLayering = (id: string) => byId.get(id)
 
-/** The version of a text, or the oldest one when that text does not have the layering. */
 export const versionOf = ({ versions }: HistoricalLayering, text?: string): Version =>
   versions.find((version) => version.text === text) ?? versions[0]!
 
-/** The robes of a version, outer one first. */
 export const robesOf = ({ hitoe, linings, robes }: Version): Robe[] => {
   const linedWith = linings ? dyedList(linings) : []
 
@@ -1140,17 +1116,12 @@ export const robesOf = ({ hitoe, linings, robes }: Version): Robe[] => {
   ]
 }
 
-/**
- * How the text calls the colour of a robe, unless this site's colour already says it, or the
- * layer has been given another colour.
- */
 export const nameInText = ({ color, name }: Robe, worn: Color) =>
   color.hepburn === worn.hepburn &&
   !color.kanji.split('・').some((part) => [part, part.replace('色', '')].includes(name))
     ? `for ${name}`
     : null
 
-/** When to wear a version, as far as its text tells. */
 export const whenOf = (layering: HistoricalLayering, version: Version) => {
   if (version.when) {
     return `${version.when}.`
@@ -1175,9 +1146,7 @@ export const whenOf = (layering: HistoricalLayering, version: Version) => {
     : 'This text gives no season, and no older text has this name.'
 }
 
-/** What to know about how a version is drawn. */
 export const caveatOf = (version: Version) => {
-  // Five identical robes stand for the single one that the text of 1481 describes.
   const isRepeated = version.text === 'nyokan' && /^\S+\*5$/.test(version.robes)
 
   return [
@@ -1190,10 +1159,6 @@ export const caveatOf = (version: Version) => {
     .join(' ')
 }
 
-/**
- * The season in progress. The court followed a lunar calendar, a month or so behind the Gregorian
- * one: the limits are rough.
- */
 export const seasonAt = (date: Date): SeasonId => {
   const day = (date.getMonth() + 1) * 100 + date.getDate()
 
@@ -1208,7 +1173,6 @@ export const seasonAt = (date: Date): SeasonId => {
   return day < 1101 ? 'autumn' : 'winter'
 }
 
-/** The seasons from the current one on, then what does not depend on the time of the year. */
 export const seasonsFrom = (current: SeasonId) => {
   const cycle = seasons.slice(0, 4)
   const start = Math.max(

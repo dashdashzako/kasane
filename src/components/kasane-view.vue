@@ -31,15 +31,11 @@ const {
   text,
   today = new Date(),
 } = defineProps<{
-  /** The historical layering whose details are open. */
   layering?: HistoricalLayering
-  /** Forces a layout; by default it follows the viewport width. */
   layout?: 'desktop' | 'phone'
   selected?: Color
   tab?: 'colours' | 'layerings'
-  /** The text whose version of the layering is shown. */
   text?: string
-  /** Tells which season comes first. */
   today?: Date
 }>()
 
@@ -78,7 +74,6 @@ const previewed = ref<Color | null>(null)
 
 const router = useRouter()
 
-/** The layering under the pointer, on the page that lists them. */
 const looked = ref<HistoricalLayering | null>(null)
 
 const refOf = (item: HistoricalLayering, of?: string): LayeringRef => ({
@@ -96,8 +91,6 @@ const isOpenedOrigin = computed(
 )
 const isOpenedWorn = computed(() => isOpenedOrigin.value && origin.value?.changed === 0)
 
-// The collar shows the layering whose details are open, or the one under the pointer. It is
-// tried again when the layers change, as undoing puts what is tried aside.
 watch(
   [opened, looked, layers, () => tab],
   () => {
@@ -109,7 +102,6 @@ watch(
 )
 
 const look = (item: HistoricalLayering | null) => {
-  // A finger does not hover: on phones, a tap wears the layering right away.
   if (!isPhone.value) {
     looked.value = item
   }
@@ -136,7 +128,6 @@ const restore = () => {
   }
 }
 
-/** The header names the colour dragged or under the pointer, else the one of the address. */
 const named = computed(() =>
   dragged.value?.kind === 'colour' ? dragged.value.color : (previewed.value ?? selected),
 )
@@ -144,7 +135,6 @@ const named = computed(() =>
 const worn = computed(() => layers.value.flatMap((color) => (color ? [color.hepburn] : [])))
 
 const preview = (color: Color | null) => {
-  // A finger does not hover: on phones, a tap puts the colour in the layer right away.
   if (!isPhone.value) {
     previewed.value = color
     tryColor(color)
@@ -159,7 +149,6 @@ const bands = computed(() =>
 
 const clothArea = useTemplateRef('clothArea')
 
-// Another family is another list: start from its first colour.
 watch(
   family,
   () => {
@@ -172,7 +161,6 @@ watch(
 
 const { supportsAnimations } = useBrowserCapabilities()
 
-// Jump straight to the selected band on first load, animate only when moving between colours.
 let isFirstScroll = true
 
 watchEffect(
@@ -186,7 +174,6 @@ watchEffect(
     const behavior: ScrollOptions['behavior'] =
       supportsAnimations.value && !isFirstScroll ? 'smooth' : 'auto'
 
-    // A colour picked on the cloth is already in view: do not move it from under the pointer.
     element.scrollIntoView({ behavior, block: isFirstScroll ? 'center' : 'nearest' })
     isFirstScroll = false
   },
@@ -247,7 +234,6 @@ watchEffect(
         @recolour="recolour"
         @wear="opened && wearLayering(opened)"
       />
-      <!-- Only hidden by the details, to come back to the same season. -->
       <LayeringSeasons
         v-show="!layering"
         class="cloth"
@@ -388,14 +374,9 @@ h1 rt {
 
 .hint {
   display: flex;
-  /* The reading stands above the line that the swatch, the kanji and the text share. */
   align-items: flex-end;
   gap: 0.5rem;
 
-  /*
-   * A fixed, single-line box, so that naming a colour never moves the header nor the cloth
-   * under it, whatever the window width.
-   */
   overflow: hidden;
   flex: 0 0 100%;
 
@@ -422,7 +403,6 @@ h1 rt {
     white-space: nowrap;
     color: #2b2b2b;
 
-    /* A reading wider than the kanji must not push them apart. */
     ruby {
       ruby-align: center;
     }
@@ -437,7 +417,6 @@ h1 rt {
   .text {
     overflow: hidden;
     min-width: 0;
-    /* Hiding the overflow would cut the descenders at the line height of the box. */
     line-height: 1.5;
     text-overflow: ellipsis;
     white-space: nowrap;

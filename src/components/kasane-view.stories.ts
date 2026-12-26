@@ -52,7 +52,6 @@ export const PhoneIdeaWorn: Story = {
   },
 }
 
-// The order of the seasons depends on the date.
 const today = new Date(2026, 11, 25)
 
 export const Layerings: Story = {

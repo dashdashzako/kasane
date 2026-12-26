@@ -9,9 +9,7 @@ const {
   trying = false,
 } = defineProps<{
   origin: Origin
-  /** Hides the actions. */
   readonly?: boolean
-  /** The layering is only being tried on. */
   trying?: boolean
 }>()
 

@@ -19,16 +19,12 @@ const {
   current,
   origin = null,
 } = defineProps<{
-  /** One season at a time, a layering per row, for phones. */
   compact?: boolean
-  /** The season in progress, shown first. */
   current: SeasonId
-  /** The layering worn, to mark it. */
   origin?: null | Origin
 }>()
 
 const emit = defineEmits<{
-  /** The layering under the pointer or keyboard focus, `null` once it leaves. */
   look: [layering: HistoricalLayering | null]
   wear: [layering: HistoricalLayering]
 }>()
@@ -57,7 +53,6 @@ const isChanged = (layering: HistoricalLayering) =>
 const scroller = useTemplateRef('scroller')
 const sources = useTemplateRef('sources')
 
-// Another season is another list: start from its first layering.
 watch(
   chosen,
   () => {
@@ -232,7 +227,6 @@ ul {
     color: #5b5750;
   }
 
-  /* The same dot as on the cloth: this layering is the one worn, or hollow once changed. */
   &[aria-pressed='true'] .kanji::after,
   &.changed .kanji::after {
     content: '';

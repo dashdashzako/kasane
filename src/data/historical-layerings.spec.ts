@@ -35,7 +35,6 @@ describe('historical layerings', () => {
         expect(robes.length).toBeGreaterThanOrEqual(5)
         expect(robes.length).toBeLessThanOrEqual(9)
         expect(robes.every(({ color }) => color)).toBe(true)
-        // Linings, when there are any, are given for every robe but the unlined one.
         expect(
           version.linings ? robesOf({ ...version, robes: version.linings }) : robes,
         ).toHaveLength(robes.length)

@@ -19,17 +19,13 @@ const {
   text,
   worn = false,
 } = defineProps<{
-  /** One column, with the list of robes, for phones. */
   compact?: boolean
   layering: HistoricalLayering
-  /** The text whose version is shown; the oldest one by default. */
   text?: string
-  /** Whether this very version is worn, unchanged. */
   worn?: boolean
 }>()
 
 const emit = defineEmits<{
-  /** To wear it, then change its colours. */
   recolour: []
   wear: []
 }>()

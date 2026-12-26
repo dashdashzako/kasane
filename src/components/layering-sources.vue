@@ -20,11 +20,9 @@ const showIfAddressed = () => {
   }
 }
 
-// The router does not scroll to anchors by itself.
 onMounted(showIfAddressed)
 watch(() => route.hash, showIfAddressed, { flush: 'post' })
 
-// For links to the address already open, which change nothing in it.
 defineExpose({ show })
 </script>
 

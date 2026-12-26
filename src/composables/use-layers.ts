@@ -15,14 +15,11 @@ import { LAYER_COUNT, layeringIdeas } from '@/data/layering-ideas'
 
 export type Layers = readonly (Color | null)[]
 
-/** What is only being tried on: a colour in the open layer (or held over it), or a whole layering. */
 export type Trying = 'colour' | 'idea' | 'layering' | null
 
 type Step = { layers: Layers; open: number; origin: LayeringRef | null }
 
-/** The historical layering that the layers come from. */
 export type Origin = {
-  /** How many layers no longer have the colour that the text gives. */
   changed: number
   layering: HistoricalLayering
   ref: LayeringRef
@@ -72,11 +69,6 @@ const stepOfLayering = (origin: LayeringRef): null | Step => {
     : null
 }
 
-/**
- * The layers of the collar, outer collar first, kept between visits: four for one's own colours,
- * as many as the text says for a historical layering. An empty layer is `null`. One layer is
- * open: colours are tried on it, then kept, and ideas start from its colour.
- */
 export const useLayers = () => {
   const stored = useLocalStorage<(null | string)[]>('kasane:layers', () => [...DEFAULT_LAYERS])
   const origin = useLocalStorage<LayeringRef | null>('kasane:origin', null, {
@@ -142,10 +134,6 @@ export const useLayers = () => {
     }
   }
 
-  /**
-   * Moves a layer to another place, and shifts the ones in between to make room. An empty
-   * place has room already, so only the moved layer leaves its own.
-   */
   const moved = (from: number, to: number) => {
     const next = [...layers.value]
     const [layer = null] = next.splice(from, 1, null)
@@ -160,10 +148,6 @@ export const useLayers = () => {
     return next
   }
 
-  /**
-   * A colour already worn moves from its layer; a new one replaces the colour there. Historical
-   * layerings wear a colour several times: there, it always replaces.
-   */
   const withColor = (color: Color, index: number) => {
     const from = origin.value
       ? -1
@@ -177,7 +161,6 @@ export const useLayers = () => {
   const stepOf = (idea: number): Step => {
     const next = ideas.value[idea]?.layers ?? layers.value
 
-    // The open layer follows its colour, which an idea may wear further out or further in.
     return { layers: next, open: next.findIndex((color) => color === start.value), origin: null }
   }
 
@@ -187,9 +170,7 @@ export const useLayers = () => {
     origin: origin.value,
   })
 
-  /** What the collar shows: the layers, or what is being tried on. */
   const shownStep = computed<Step & { trying: Trying }>(() => {
-    // While something is dragged, only the layer under it changes, to what a drop would give.
     if (dragged.value) {
       const step = over.value === null ? current() : stepOfDrop(dragged.value, over.value)
 
@@ -265,7 +246,6 @@ export const useLayers = () => {
     canClear: computed(() => origin.value !== null || layers.value.some((color) => color)),
     canRedo: computed(() => future.value.length > 0),
     canUndo: computed(() => past.value.length > 0),
-    /** Back to four layers, all empty: also the way out of a historical layering. */
     clear: () => {
       commit({ layers: EMPTY_LAYERS, open: 0, origin: null })
       turn.value = 0

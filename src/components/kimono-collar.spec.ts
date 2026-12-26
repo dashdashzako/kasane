@@ -115,7 +115,6 @@ describe('<kimono-collar>', () => {
     const bands = container.querySelectorAll('.band')
 
     expect(bands).toHaveLength(9)
-    // The point of the innermost band is as high as with four layers.
     expect(bands[8]?.getAttribute('points')).toContain('180,48')
     expect(container.querySelectorAll('.lining')).toHaveLength(2)
   })
