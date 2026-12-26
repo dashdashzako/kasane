@@ -13,6 +13,7 @@ const meta = {
   title: 'Components/LayeringSheet',
   component: LayeringSheet,
   args: {
+    canClear: true,
     canUndo: true,
     ideas: layeringIdeas(color('kurenai')),
     layers: [color('kokiiro'), color('kurenai'), color("choushun'iro"), color('sekichikuiro')],

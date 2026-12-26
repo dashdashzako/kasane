@@ -41,6 +41,20 @@ declare module 'vue-router/auto-routes' {
       { hepburn: ParamValue<false> },
       | never
     >,
+    '/layerings': RouteRecordInfo<
+      '/layerings',
+      '/layerings',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/layerings/[id]': RouteRecordInfo<
+      '/layerings/[id]',
+      '/layerings/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
   }
 
   /**
@@ -58,6 +72,8 @@ declare module 'vue-router/auto-routes' {
       routes:
         | '/'
         | '/color/[hepburn]'
+        | '/layerings'
+        | '/layerings/[id]'
       views:
         | never
     }

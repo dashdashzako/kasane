@@ -11,14 +11,12 @@ setup((app) => {
 })
 
 const preview: Preview = {
-  // Layers are kept in localStorage: start every story from the default ones.
   beforeEach: () => {
     localStorage.clear()
   },
   parameters: {
     layout: 'fullscreen',
     a11y: {
-      // Fail story tests on accessibility violations.
       test: 'error',
     },
   },

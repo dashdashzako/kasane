@@ -1,5 +1,3 @@
-// Minimal GitHub REST call for workflow steps that run in containers without the gh CLI.
-// Usage: node github-api.mjs <METHOD> <path relative to the repository> [JSON body]
 const [method, path, body] = process.argv.slice(2)
 const { GITHUB_API_URL, GITHUB_REPOSITORY, GITHUB_TOKEN } = process.env
 

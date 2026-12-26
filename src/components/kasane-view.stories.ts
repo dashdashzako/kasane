@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect } from 'storybook/test'
 
 import { type Color, findColorByHepburn } from '@/data/colors'
+import { findLayering } from '@/data/historical-layerings'
 
 import KasaneView from './kasane-view.vue'
 
@@ -49,4 +50,35 @@ export const PhoneIdeaWorn: Story = {
 
     await expect(canvas.getByRole('img')).toHaveAccessibleName(/layering 藍色, .+, 白$/)
   },
+}
+
+const today = new Date(2026, 11, 25)
+
+export const Layerings: Story = {
+  args: { layout: 'desktop', tab: 'layerings', today },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /^花山吹/ }))
+
+    await expect(canvas.getByRole('link', { name: 'Details' })).toBeVisible()
+  },
+}
+
+export const LayeringsPhone: Story = {
+  args: { layout: 'phone', tab: 'layerings', today },
+  decorators: [phone],
+}
+
+export const LayeringDetails: Story = {
+  args: {
+    layering: findLayering('koubai-no-nioi'),
+    layout: 'desktop',
+    tab: 'layerings',
+    text: 'nyokan',
+    today,
+  },
+}
+
+export const LayeringDetailsPhone: Story = {
+  args: { layering: findLayering('hana-yamabuki'), layout: 'phone', tab: 'layerings', today },
+  decorators: [phone],
 }

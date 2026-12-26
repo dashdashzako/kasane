@@ -57,6 +57,12 @@ pnpm run lint
 pnpm run format
 ```
 
+## Historical layerings
+
+`src/data/historical-layerings.ts` holds the layerings of the `/layerings` pages, as three court
+dress manuals give them. The page credits these sources. The site colours that stand for the names
+in the texts are an interpretation: the manuals give no shade.
+
 ## Commits and releases
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), checked by

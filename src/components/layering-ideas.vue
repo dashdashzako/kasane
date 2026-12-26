@@ -11,12 +11,9 @@ const {
   layers,
   start,
 } = defineProps<{
-  /** One scrolling row that the heading opens and closes, for phones. */
   collapsible?: boolean
   ideas: readonly LayeringIdea[]
-  /** The layers worn now, to mark the idea they come from. */
   layers: Layers
-  /** The colour that the ideas start from. */
   start: Color | null
 }>()
 
@@ -162,7 +159,6 @@ ul {
   text-align: left;
   cursor: pointer;
 
-  /* The same dot as on the cloth: this idea is the one worn. */
   &[aria-pressed='true'] .label::after {
     content: '';
     display: inline-block;
@@ -197,7 +193,6 @@ ul {
     font-size: 1rem;
   }
 
-  /* Bleeds to the edges of the sheet, where the cut-off idea tells that the row scrolls. */
   ul {
     display: flex;
     overflow-x: auto;

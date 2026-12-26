@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { Color } from '@/data/colors'
 
 import { useLayerDrag } from '@/composables/use-layer-drag'
-import { families, inkFor, traitsOf } from '@/data/color-science'
+import { families, inkFor, romajiOf, traitsOf } from '@/data/color-science'
 
 const {
   colors,
@@ -13,19 +13,13 @@ const {
   worn = [],
 } = defineProps<{
   colors: readonly Color[]
-  /** One row of stripes per family, or horizontal bands stacked (on phones). */
   orientation?: 'horizontal' | 'vertical'
   selected?: string
-  /** The slugs of the colours in the layers. */
   worn?: readonly string[]
 }>()
 
 const emit = defineEmits<{
   place: [color: Color]
-  /**
-   * The colour under the pointer or keyboard focus, `null` once it leaves. It follows moves
-   * rather than entries: after a drop, Chrome enters again the place where the drag began.
-   */
   preview: [color: Color | null]
 }>()
 
@@ -35,7 +29,20 @@ const lifted = computed(() =>
   dragged.value?.kind === 'colour' ? dragged.value.color.hepburn : undefined,
 )
 
-/** Colours are links, so a click that opens a tab or a window does only that. */
+const pointed = ref<Color | null>(null)
+const isArriving = ref(true)
+
+const point = (color: Color | null) => {
+  pointed.value = color
+  isArriving.value = false
+  emit('preview', color)
+}
+
+const onDragStart = (event: DragEvent, color: Color) => {
+  pointed.value = null
+  start(event, { color, kind: 'colour' }, color.hex)
+}
+
 const onClick = (event: MouseEvent, color: Color) => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     emit('place', color)
@@ -55,12 +62,27 @@ const rows = computed(() =>
         }))
         .filter((row) => row.colors.length),
 )
+
+const tip = computed(() => {
+  const hepburn = pointed.value?.hepburn ?? (isArriving.value ? selected : undefined)
+
+  if (orientation === 'horizontal' || dragged.value || !hepburn) {
+    return null
+  }
+
+  const row = rows.value.findIndex((item) => item.colors.some((color) => color.hepburn === hepburn))
+  const stripes = rows.value[row]?.colors ?? []
+  const index = stripes.findIndex((color) => color.hepburn === hepburn)
+  const color = stripes[index]
+
+  return color ? { color, place: (index + 0.5) / stripes.length, row } : null
+})
 </script>
 
 <template>
-  <div class="cloth" :class="orientation" @pointerleave="emit('preview', null)">
+  <div class="cloth" :class="orientation" @pointerleave="point(null)">
     <div
-      v-for="row in rows"
+      v-for="(row, index) in rows"
       :key="row.family?.key ?? 'all'"
       class="row"
       :role="row.family ? 'group' : undefined"
@@ -77,19 +99,20 @@ const rows = computed(() =>
             worn: worn.includes(color.hepburn),
           }"
           :style="{ '--color': color.hex, '--ink': inkFor(color.hex) }"
-          @focusin="emit('preview', color)"
-          @focusout="emit('preview', null)"
-          @pointermove="emit('preview', color)"
+          @focusin="point(color)"
+          @focusout="point(null)"
+          @pointermove="point(color)"
         >
           <router-link
             :id="color.hepburn"
             :to="{ name: '/color/[hepburn]', params: { hepburn: color.hepburn } }"
             :aria-label="orientation === 'vertical' ? labelOf(color) : undefined"
             :aria-current="color.hepburn === selected ? 'true' : undefined"
+            :aria-describedby="color.hepburn === tip?.color.hepburn ? 'colour-tip' : undefined"
             :draggable="orientation === 'horizontal' ? false : undefined"
             @click="onClick($event, color)"
             @dragend="end"
-            @dragstart="start($event, { color, kind: 'colour' }, color.hex)"
+            @dragstart="onDragStart($event, color)"
           >
             <template v-if="orientation === 'horizontal'">
               <span class="kanji">{{ color.kanji }}</span>
@@ -99,6 +122,25 @@ const rows = computed(() =>
           </router-link>
         </li>
       </ol>
+      <div
+        v-if="tip?.row === index"
+        id="colour-tip"
+        class="tip"
+        :class="{ below: index === 0 }"
+        role="tooltip"
+        :style="{ '--place': tip.place }"
+      >
+        <span class="swatch" :style="{ backgroundColor: tip.color.hex }" />
+        <span class="kanji">
+          <ruby
+            >{{ tip.color.kanji }}<rp>(</rp><rt>{{ tip.color.reading }}</rt
+            ><rp>)</rp></ruby
+          >
+        </span>
+        <span class="romaji"
+          >{{ romajiOf(tip.color) }} · <code>{{ tip.color.hex }}</code></span
+        >
+      </div>
     </div>
   </div>
 </template>
@@ -131,11 +173,6 @@ a {
   }
 }
 
-/*
- * Desktop: one row per family. Nothing moves under the pointer: the hovered or selected
- * stripe is only outlined, and its name shows in the header. A dot marks the ones
- * worn, which need no outline once picked.
- */
 .vertical {
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
@@ -144,6 +181,7 @@ a {
   padding: 0 1.75rem 1rem 0;
 
   .row {
+    position: relative;
     display: flex;
     align-items: stretch;
     min-height: 0;
@@ -172,7 +210,6 @@ a {
     height: 100%;
   }
 
-  /* Browsers leave a stripe hovered while another one is dragged. */
   &:not(:has(.lifted)) li:hover a,
   .lifted a,
   .selected:not(.worn) a {
@@ -195,7 +232,63 @@ a {
   }
 }
 
-/* Phones: bands stacked like folded cloth, tall enough to tap. */
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: calc(3rem + (100% - 3rem) * var(--place));
+  z-index: 1;
+
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 0.75rem;
+  align-items: center;
+
+  padding: 0.5rem 0.875rem 0.5rem 0.625rem;
+
+  transform: translateX(calc(-100% * var(--place)));
+  pointer-events: none;
+
+  border: 1px solid #d8d1c2;
+  border-radius: 0.625rem;
+  background-color: #faf7f0;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+  line-height: 1.35;
+  white-space: nowrap;
+
+  &.below {
+    top: calc(100% + 0.375rem);
+    bottom: auto;
+  }
+
+  .swatch {
+    grid-row: span 2;
+    width: 2.25rem;
+    height: 2.25rem;
+
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  }
+
+  .kanji {
+    font-size: 1.25rem;
+
+    ruby {
+      ruby-align: center;
+    }
+
+    rt {
+      ruby-align: space-around;
+      font-size: 0.625rem;
+      color: #5b5750;
+    }
+  }
+
+  .romaji {
+    font-size: 0.8125rem;
+    color: #5b5750;
+  }
+}
+
 .horizontal {
   ol {
     flex-direction: column;

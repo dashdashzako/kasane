@@ -169,4 +169,131 @@ describe('useLayers', () => {
 
     expect(slugs(layers.value)).toEqual(['sekichikuiro', 'kurenai', "choushun'iro", null])
   })
+
+  it('clears the layers, and undoes it', () => {
+    const { canClear, clear, layers, shown, undo } = useLayers()
+
+    clear()
+
+    expect(layers.value).toEqual([null, null, null, null])
+    expect(shown.value.open).toBe(0)
+    expect(canClear.value).toBe(false)
+
+    undo()
+
+    expect(slugs(layers.value)).toEqual(DEFAULTS)
+    expect(canClear.value).toBe(true)
+  })
+
+  describe('with a historical layering', () => {
+    const yamabuki = { id: 'hana-yamabuki', text: 'masasuke' } as const
+    const WORN = [...Array<string>(5).fill('anzuiro'), 'tokiwairo']
+
+    it('tries it on, then wears all its layers', () => {
+      const { layers, origin, shown, tryLayering, wearLayering } = useLayers()
+
+      tryLayering(yamabuki)
+
+      expect(slugs(shown.value.layers)).toEqual(WORN)
+      expect(shown.value).toMatchObject({ open: 0, trying: 'layering' })
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+      expect(origin.value).toBeNull()
+
+      wearLayering(yamabuki)
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(shown.value.trying).toBeNull()
+      expect(origin.value).toMatchObject({ changed: 0, ref: yamabuki })
+    })
+
+    it('goes back to four empty layers when cleared, even on the next visit', async () => {
+      const { clear, layers, origin, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      clear()
+      await nextTick()
+
+      expect(layers.value).toEqual([null, null, null, null])
+      expect(origin.value).toBeNull()
+      expect(useLayers().layers.value).toHaveLength(4)
+      expect(useLayers().origin.value).toBeNull()
+    })
+
+    it('opens a layer that is still there when another tab shortens the list', async () => {
+      const here = useLayers()
+      here.wearLayering(yamabuki)
+      here.select(5)
+      await nextTick()
+
+      const stored = JSON.stringify(['kokiiro', 'kurenai', 'aiiro', 'shiro'])
+      localStorage.setItem('kasane:layers', stored)
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'kasane:layers',
+          newValue: stored,
+          storageArea: localStorage,
+        }),
+      )
+      await nextTick()
+
+      expect(here.shown.value.open).toBe(3)
+
+      here.place(color('moegi'))
+
+      expect(slugs(here.layers.value)).toEqual(['kokiiro', 'kurenai', 'aiiro', 'moegi'])
+    })
+
+    it('ignores one that does not exist', () => {
+      const { layers, wearLayering } = useLayers()
+
+      wearLayering({ id: 'gone', text: 'masasuke' })
+
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+    })
+
+    it('repeats a colour instead of moving it, and counts the changes', () => {
+      const { layers, origin, place, select, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      select(1)
+      place(color('tokiwairo'))
+
+      expect(slugs(layers.value)).toEqual([WORN[0], 'tokiwairo', ...WORN.slice(2)])
+      expect(origin.value?.changed).toBe(1)
+
+      wearLayering(yamabuki)
+
+      expect(origin.value?.changed).toBe(0)
+    })
+
+    it("goes back to four layers of one's own with an idea, and undoes it", () => {
+      const { layers, origin, undo, wear, wearLayering } = useLayers()
+
+      wearLayering(yamabuki)
+      wear(0)
+
+      expect(layers.value).toHaveLength(4)
+      expect(origin.value).toBeNull()
+
+      undo()
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(origin.value?.ref).toEqual(yamabuki)
+
+      undo()
+
+      expect(slugs(layers.value)).toEqual(DEFAULTS)
+      expect(origin.value).toBeNull()
+    })
+
+    it('keeps it between visits', async () => {
+      useLayers().wearLayering(yamabuki)
+      await nextTick()
+
+      const { layers, origin } = useLayers()
+
+      expect(slugs(layers.value)).toEqual(WORN)
+      expect(origin.value?.ref).toEqual(yamabuki)
+    })
+  })
 })

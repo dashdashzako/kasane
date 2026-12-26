@@ -45,6 +45,31 @@ describe('<color-cloth>', () => {
     expect(emitted('preview')).toEqual([[colors[1]], [null], [colors[1]], [null]])
   })
 
+  it('names the colour under the pointer or keyboard focus in a tooltip', async () => {
+    const { container, getByRole, queryByRole } = renderCloth({ selected: 'aiiro' })
+    const link = getByRole('link', { name: '紅 くれない' })
+
+    expect(getByRole('tooltip').textContent).toContain('Aiiro · #165E83')
+
+    await fireEvent.pointerMove(link.parentElement as Element)
+
+    expect(getByRole('tooltip').textContent).toContain('Kurenai · #D7003A')
+    expect(link.getAttribute('aria-describedby')).toBe(getByRole('tooltip').id)
+
+    await fireEvent.pointerLeave(container.querySelector('.cloth') as Element)
+
+    expect(queryByRole('tooltip')).toBeNull()
+
+    await fireEvent.focusIn(link)
+
+    expect(getByRole('tooltip')).not.toBeNull()
+
+    await fireEvent.dragStart(link)
+    await fireEvent.dragEnd(link)
+
+    expect(queryByRole('tooltip')).toBeNull()
+  })
+
   it('says and marks which colours are worn', () => {
     const { container, getByRole } = renderCloth({ worn: ['aiiro'] })
 

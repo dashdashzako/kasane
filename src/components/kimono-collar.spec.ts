@@ -105,4 +105,17 @@ describe('<kimono-collar>', () => {
     expect(queryByRole('img')).toBeNull()
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
+
+  it('draws up to nine layers in the same room, with their linings', () => {
+    const white = findColorByHepburn('shiro') as Color
+    const red = findColorByHepburn('kurenai') as Color
+    const { container } = render(KimonoCollar, {
+      props: { layers: Array(9).fill(white), linings: [red, null, red] },
+    })
+    const bands = container.querySelectorAll('.band')
+
+    expect(bands).toHaveLength(9)
+    expect(bands[8]?.getAttribute('points')).toContain('180,48')
+    expect(container.querySelectorAll('.lining')).toHaveLength(2)
+  })
 })

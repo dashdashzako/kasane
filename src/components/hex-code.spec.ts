@@ -16,7 +16,6 @@ const stubClipboard = () => {
 
   vi.stubGlobal('ClipboardItem', FakeClipboardItem)
   Object.defineProperty(navigator, 'clipboard', { value: { write }, configurable: true })
-  // jsdom has no Permissions API: answer like browsers that cannot query clipboard-write.
   Object.defineProperty(navigator, 'permissions', {
     value: { query: () => Promise.reject(new TypeError('Unsupported permission')) },
     configurable: true,

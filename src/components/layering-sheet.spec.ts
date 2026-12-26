@@ -45,6 +45,25 @@ describe('<layering-sheet>', () => {
     expect(getByRole('button', { name: 'Usuyou 薄様' })).not.toBeNull()
   })
 
+  it('scrolls the list to the open layer', async () => {
+    mockHeight(true)
+
+    const { container, rerender } = render(LayeringSheet, { props })
+    const list = container.querySelector('.list') as HTMLElement
+    const rect = (top: number, bottom: number) => () => ({ bottom, top }) as DOMRect
+
+    list.getBoundingClientRect = rect(0, 100)
+    list.children[3]!.getBoundingClientRect = rect(120, 160)
+    await rerender({ open: 3 })
+
+    expect(list.scrollTop).toBe(60)
+
+    list.children[0]!.getBoundingClientRect = rect(-60, -20)
+    await rerender({ open: 0 })
+
+    expect(list.scrollTop).toBe(0)
+  })
+
   it('passes the actions on', async () => {
     mockHeight(true)
 

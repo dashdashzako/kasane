@@ -26,7 +26,6 @@ describe('useLayerDrag', () => {
     start(event, { color, kind: 'colour' }, color.hex)
 
     expect(setData).toHaveBeenCalledWith('text/plain', '#165E83')
-    // Another component receives the drop.
     expect(useLayerDrag().take()).toEqual({ color, kind: 'colour' })
     expect(take()).toBeNull()
   })
@@ -51,7 +50,6 @@ describe('useLayerDrag', () => {
 
     start(dragEvent().event, { color, kind: 'colour' }, color.hex)
     allow(onLayer, 2)
-    // The same event goes up to the element around the layers.
     leave(onLayer)
 
     expect(over.value).toBe(2)
