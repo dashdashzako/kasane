@@ -298,7 +298,9 @@ describe('<kasane-view>', () => {
 
       expect(collarOf(panel)).toBe('Empty kimono collar')
       expect(panel.getAllByRole('listitem')).toHaveLength(4)
-      expect(panel.getByRole('button', { name: 'Clear' }).hasAttribute('disabled')).toBe(true)
+      expect(panel.getByRole('button', { name: 'Clear' }).getAttribute('aria-disabled')).toBe(
+        'true',
+      )
 
       await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
 

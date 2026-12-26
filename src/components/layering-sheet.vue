@@ -87,7 +87,7 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
           <p>Your own colours</p>
           <p class="hint">Tap a layering to wear it</p>
         </template>
-        <HistoryButton class="undo" kind="undo" :disabled="!canUndo" @click="emit('undo')" />
+        <HistoryButton class="undo" kind="undo" :aria-disabled="!canUndo" @click="emit('undo')" />
       </div>
       <LayerList
         v-else
@@ -111,10 +111,15 @@ watch([() => open, () => layers, list], revealOpenLayer, { flush: 'post' })
       @wear="emit('wear', $event)"
     >
       <template #actions>
-        <button type="button" class="quiet clear" :disabled="!canClear" @click="emit('clear')">
+        <button
+          type="button"
+          class="quiet clear"
+          :aria-disabled="!canClear"
+          @click="canClear && emit('clear')"
+        >
           Clear
         </button>
-        <HistoryButton class="undo" kind="undo" :disabled="!canUndo" @click="emit('undo')" />
+        <HistoryButton class="undo" kind="undo" :aria-disabled="!canUndo" @click="emit('undo')" />
       </template>
     </LayeringIdeas>
   </section>

@@ -76,13 +76,13 @@ const hint = computed(() => {
         v-if="!readonly"
         type="button"
         class="quiet clear"
-        :disabled="!canClear"
-        @click="emit('clear')"
+        :aria-disabled="!canClear"
+        @click="canClear && emit('clear')"
       >
         Clear
       </button>
-      <HistoryButton kind="undo" :disabled="!canUndo" @click="emit('undo')" />
-      <HistoryButton kind="redo" :disabled="!canRedo" @click="emit('redo')" />
+      <HistoryButton kind="undo" :aria-disabled="!canUndo" @click="emit('undo')" />
+      <HistoryButton kind="redo" :aria-disabled="!canRedo" @click="emit('redo')" />
     </div>
     <LayeringOrigin
       v-if="shown.origin && !dragged"

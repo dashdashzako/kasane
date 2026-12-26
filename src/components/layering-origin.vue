@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { type ComponentPublicInstance, computed, useTemplateRef } from 'vue'
 
 import type { Origin } from '@/composables/use-layers'
 
@@ -14,6 +14,13 @@ const {
 }>()
 
 const emit = defineEmits<{ restore: [] }>()
+
+const details = useTemplateRef<ComponentPublicInstance>('details')
+
+const restore = () => {
+  details.value?.$el.focus()
+  emit('restore')
+}
 
 const status = computed(() => {
   if (trying) {
@@ -34,10 +41,9 @@ const status = computed(() => {
       <span class="status">{{ status }}</span>
     </p>
     <template v-if="!readonly && !trying">
-      <button v-if="origin.changed" type="button" class="quiet" @click="emit('restore')">
-        Restore
-      </button>
+      <button v-if="origin.changed" type="button" class="quiet" @click="restore">Restore</button>
       <router-link
+        ref="details"
         class="quiet"
         :to="{
           name: '/layerings/[id]',

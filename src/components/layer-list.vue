@@ -32,6 +32,13 @@ const emit = defineEmits<{
   select: [index: number]
 }>()
 
+const empty = (event: MouseEvent, index: number) => {
+  const row = (event.currentTarget as HTMLElement).closest('li')
+
+  row?.querySelector<HTMLElement>('.layer')?.focus()
+  emit('remove', index)
+}
+
 const { allow, dragged, end, over, start } = useLayerDrag()
 
 const isLifted = (index: number) =>
@@ -113,7 +120,7 @@ const noteOf = (index: number) => {
         type="button"
         class="quiet"
         :aria-label="`Empty layer ${index + 1}`"
-        @click="emit('remove', index)"
+        @click="empty($event, index)"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 
 import KimonoSleeve from '@/components/kimono-sleeve.vue'
 import MixedText from '@/components/mixed-text.vue'
@@ -31,6 +31,25 @@ const emit = defineEmits<{
   recolour: []
   wear: []
 }>()
+
+const details = useTemplateRef('details')
+const wornNote = useTemplateRef('wornNote')
+
+const wear = async () => {
+  emit('wear')
+  await nextTick()
+  wornNote.value?.focus()
+}
+
+watch(
+  () => layering.id,
+  () => {
+    if (details.value) {
+      details.value.scrollTop = 0
+    }
+  },
+  { flush: 'post' },
+)
 
 const version = computed(() => versionOf(layering, text))
 const robes = computed(() => robesOf(version.value))
@@ -70,7 +89,7 @@ const noteOf = (index: number) => {
 </script>
 
 <template>
-  <article tabindex="-1" class="details" :class="{ compact }">
+  <article ref="details" tabindex="-1" class="details" :class="{ compact }">
     <nav class="links" aria-label="Other layerings">
       <router-link class="quiet" :to="{ name: '/layerings' }">All layerings</router-link>
       <router-link
@@ -93,7 +112,7 @@ const noteOf = (index: number) => {
       >
     </nav>
 
-    <div class="body">
+    <div :key="layering.id" class="body">
       <div class="text">
         <h2 lang="ja">{{ layering.kanji }}</h2>
         <p class="name">{{ layering.name }}</p>
@@ -115,8 +134,8 @@ const noteOf = (index: number) => {
         </nav>
 
         <div class="actions">
-          <span v-if="worn" class="worn">Worn</span>
-          <button v-else type="button" class="wear" @click="emit('wear')">Wear it</button>
+          <span v-if="worn" ref="wornNote" class="worn" tabindex="-1">Worn</span>
+          <button v-else type="button" class="wear" @click="wear">Wear it</button>
           <button type="button" class="recolour" @click="emit('recolour')">
             Change its colours
           </button>

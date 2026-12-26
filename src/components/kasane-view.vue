@@ -118,7 +118,7 @@ const recolour = () => {
     wearLayering(opened.value)
   }
 
-  void router.push('/')
+  void skipTo(LAYERING_ID, '/')
 }
 
 const restore = () => {
@@ -176,6 +176,16 @@ const skipTo = async (id: string, path?: string) => {
   document.getElementById(id)?.focus()
 }
 
+watch([() => layering?.id, () => tab], async () => {
+  await nextTick()
+
+  if (document.activeElement === document.body) {
+    document
+      .getElementById(tab === 'layerings' ? LAYERINGS_ID : COLOURS_ID)
+      ?.focus({ preventScroll: true })
+  }
+})
+
 const { supportsAnimations } = useBrowserCapabilities()
 
 let isFirstScroll = true
@@ -231,7 +241,6 @@ watchEffect(
       <LayeringDetails
         v-if="layering"
         :id="LAYERINGS_ID"
-        :key="layering.id"
         class="cloth"
         :compact="isPhone"
         :layering="layering"
