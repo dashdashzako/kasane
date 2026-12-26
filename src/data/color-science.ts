@@ -6,7 +6,6 @@ export type Family = {
   label: string
 }
 
-/** Colour families, in the order the cloth shows them. */
 export const families: Family[] = [
   { key: 'aka', kanji: '赤', label: 'Reds' },
   { key: 'daidai', kanji: '橙', label: 'Oranges' },
@@ -21,15 +20,10 @@ export const families: Family[] = [
 const NEUTRAL = families.length - 1
 
 export type ColorTraits = {
-  /** Index in `families`. */
   family: number
-  /** HSL hue, in degrees. */
   hue: number
-  /** HSL lightness, from 0 to 1. */
   lightness: number
-  /** OKLab perceptual lightness, from 0 to 1. */
   perceivedLightness: number
-  /** HSL saturation, from 0 to 1. */
   saturation: number
 }
 
@@ -43,7 +37,6 @@ const toRgb = (hex: string) =>
 const toLinear = (channel: number) =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
 
-/** Lightness, green to red, blue to yellow: distances between them follow what the eye sees. */
 export type OkLab = [lightness: number, a: number, b: number]
 
 export const oklabOf = (hex: string): OkLab => {
@@ -59,20 +52,14 @@ export const oklabOf = (hex: string): OkLab => {
   ]
 }
 
-/** OKLab L, the same lightness the oklch() text colour trick of the site reads. */
 export const perceivedLightnessOf = (hex: string) => oklabOf(hex)[0]
 
-/** WCAG relative luminance, from 0 for black to 1 for white. */
 export const relativeLuminanceOf = (hex: string) => {
   const [r, g, b] = toRgb(hex).map(toLinear) as [number, number, number]
 
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/**
- * Black or white, whichever reads best on the colour. The two contrast ratios cross at a
- * luminance of about 0.18, where both are above 4.5:1, so text always meets WCAG AA.
- */
 export const inkFor = (hex: string) => (relativeLuminanceOf(hex) > 0.179 ? '#000000' : '#FFFFFF')
 
 const hueOf = ([r, g, b]: [number, number, number], max: number, delta: number) => {
@@ -124,17 +111,12 @@ export const traitsOf = (hex: string): ColorTraits => {
   }
 }
 
-/** Romaji for display: the slug without its homophone suffix, capitalised. */
 export const romajiOf = ({ hepburn }: Pick<Color, 'hepburn'>) => {
   const name = hepburn.replace(/-\d+$/, '')
 
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
-/**
- * Colours by family, then by hue in 12° steps, then from light to dark
- * (neutrals only from light to dark), so that the cloth reads as gradients.
- */
 export const sortForCloth = <T extends Pick<Color, 'hex'>>(list: readonly T[]): T[] => {
   const withTraits = list.map((color) => ({ color, traits: traitsOf(color.hex) }))
 

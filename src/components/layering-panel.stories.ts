@@ -16,6 +16,7 @@ const meta = {
   component: LayeringPanel,
   args: {
     canRedo: false,
+    canClear: true,
     canUndo: false,
     ideas,
     layers,
@@ -27,7 +28,7 @@ const meta = {
     onSelect: fn(),
     onUndo: fn(),
     onWear: fn(),
-    shown: { layers, open: 1, trying: null },
+    shown: { layers, open: 1, origin: null, trying: null },
     start: color('kurenai'),
   },
   decorators: [
@@ -50,17 +51,22 @@ export const Default: Story = {
 }
 
 export const TryingAnIdea: Story = {
-  args: { canUndo: true, shown: { layers: ideas[1]?.layers ?? [], open: 0, trying: 'idea' } },
+  args: {
+    canClear: true,
+    canUndo: true,
+    shown: { layers: ideas[1]?.layers ?? [], open: 0, origin: null, trying: 'idea' },
+  },
 }
 
 const cleared = [color('kokiiro'), null, null, null]
 
 export const EmptyLayer: Story = {
   args: {
+    canClear: true,
     canUndo: true,
     ideas: [],
     layers: cleared,
-    shown: { layers: cleared, open: 1, trying: null },
+    shown: { layers: cleared, open: 1, origin: null, trying: null },
     start: null,
   },
 }

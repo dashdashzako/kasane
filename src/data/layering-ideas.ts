@@ -3,15 +3,12 @@ import type { Color } from './colors'
 import { type OkLab, oklabOf } from './color-science'
 import { colors } from './colors'
 
-/** A kimono collar shows four layers, numbered from the outer collar inwards. */
 export const LAYER_COUNT = 4
 
 type Lch = { chroma: number; hue: number; lightness: number }
 
 type Plan = {
-  /** What each layer looks for, outer collar first; the start's own aim is not read. */
   aims: OkLab[]
-  /** The layer the starting colour goes into. */
   place: number
 }
 
@@ -20,18 +17,15 @@ type Recipe = {
   label: string
   plan: (start: Lch) => Plan
   rule: string
-  /** Reorders the layers by lightness, for ideas that promise a gradation. */
   sort?: 'dark-first' | 'light-first'
 }
 
 export type LayeringIdea = Pick<Recipe, 'key' | 'label' | 'rule'> & {
-  /** Outer collar first, all four filled. */
   layers: Color[]
 }
 
 const LAYERS = Array.from({ length: LAYER_COUNT }, (_, index) => index)
 
-/** Lightness gap between two layers of a gradation, in OKLab L. */
 const STEP = 0.13
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
@@ -48,7 +42,6 @@ const lchOf = (hex: string): Lch => {
   return { chroma: Math.hypot(a, b), hue: Math.atan2(b, a), lightness }
 }
 
-/** Where a colour sits in a gradation from dark to light: leaves room on both sides. */
 const rankOf = (lightness: number) => [0.42, 0.58, 0.75].filter((edge) => lightness >= edge).length
 
 const recipes: Recipe[] = [
@@ -102,7 +95,6 @@ const recipes: Recipe[] = [
     label: 'Neighbours',
     rule: 'Hues drift apart',
     plan: ({ chroma, hue, lightness }) => {
-      // A grey has no hue to drift from: give its neighbours some colour.
       const vivid = Math.max(chroma, 0.08)
 
       return {
@@ -159,7 +151,6 @@ const layersOf = ({ plan, sort }: Recipe, start: Color, turn: number) => {
       return { color: start, lab: oklabOf(start.hex) }
     }
 
-    // The first turn takes the closest colours, the next ones look a little further.
     const rank = turn === 0 ? 0 : (turn * 2 + index) % 6
     const match = palette
       .filter(({ color }) => !taken.has(color.hepburn))
@@ -179,13 +170,6 @@ const layersOf = ({ plan, sort }: Recipe, start: Color, turn: number) => {
   return layers.map(({ color }) => color)
 }
 
-/**
- * Six complete layerings that all wear the starting colour, each in the layer that suits
- * the idea. Another `turn` gives the same ideas in other shades.
- *
- * Usuyou and nioi are the names of historical gradations, listed from the outer garment:
- * usuyou fades from dark to white, nioi goes from light outside to dark inside.
- */
 export const layeringIdeas = (start: Color, turn = 0): LayeringIdea[] =>
   recipes.map((recipe) => ({
     key: recipe.key,

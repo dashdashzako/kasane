@@ -22,18 +22,12 @@
   background-color: #f5f1e8;
 }
 
-/*
- * Colour codes, in the monospace font of the system: San Francisco Mono or Menlo on Apple,
- * Cascadia or Consolas on Windows, DejaVu or its own default elsewhere. The size evens out with
- * the smaller letters of the main font.
- */
 code {
   font-family:
     ui-monospace, 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   font-size: 0.92em;
 }
 
-/* Keyboard only: browsers do not match :focus-visible after a click on a button. */
 :focus-visible {
   outline: 2px solid #8a8478;
   outline-offset: 2px;
@@ -53,10 +47,6 @@ body {
   overflow: hidden;
 }
 
-/*
- * The small buttons of the panel, all with the same discreet hover. The transparent border keeps
- * them easy to hit while the background stays small.
- */
 .quiet {
   display: flex;
   flex: none;
@@ -83,7 +73,6 @@ body {
     outline-offset: -2px;
   }
 
-  /* Touch screens would keep the hover after a tap. */
   @media (hover: hover) {
     &:hover:not(:disabled) {
       background-color: rgb(0 0 0 / 5%);

@@ -1,23 +1,27 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import type { Layers, Trying } from '@/composables/use-layers'
 
 import HexCode from '@/components/hex-code.vue'
 import VisuallyHidden from '@/components/visually-hidden.vue'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { inkFor, romajiOf } from '@/data/color-science'
+import { nameInText, type Robe } from '@/data/historical-layerings'
 
 const {
   compact = false,
   layers,
   open,
+  readonly = false,
+  robes = [],
   trying = null,
 } = defineProps<{
-  /** Smaller rows without romaji, dragging nor remove buttons, for phones. */
   compact?: boolean
-  /** Outer collar first; `null` for an empty layer. */
   layers: Layers
-  /** The layer that colours go into, counted from 0. */
   open: number
+  readonly?: boolean
+  robes?: readonly Robe[]
   trying?: Trying
 }>()
 
@@ -29,39 +33,64 @@ const emit = defineEmits<{
 
 const { allow, dragged, end, over, start } = useLayerDrag()
 
-/** The row a dragged layer comes from, until it is held over a layer: rows then show the result. */
 const isLifted = (index: number) =>
   dragged.value?.kind === 'layer' && dragged.value.index === index && over.value === null
 
-const noteOf = (index: number) => {
-  if (trying === 'idea' || (trying === 'colour' && index === open)) {
+const isFixed = computed(() => compact || readonly)
+const isOpen = (index: number) => !readonly && index === open
+
+const placeOf = (index: number) => {
+  if (trying === 'idea' || trying === 'layering' || (trying === 'colour' && index === open)) {
     return 'trying'
   }
 
-  return index === 0 ? 'outside' : index === layers.length - 1 ? 'inside' : null
+  if (index === 0) {
+    return 'outside'
+  }
+
+  if (index === layers.length - 1) {
+    return robes[index]?.unlined ? 'unlined, next to the skin' : 'inside'
+  }
+
+  return null
+}
+
+const noteOf = (index: number) => {
+  const color = layers[index]
+  const robe = robes[index]
+
+  return [
+    color && romajiOf(color),
+    color && robe && nameInText(robe, color),
+    color && robe?.lining && `lined with ${robe.lining.name}`,
+    placeOf(index),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 </script>
 
 <template>
-  <ol class="layers" :class="{ compact, receiving: !compact && dragged }">
+  <ol class="layers" :class="{ compact, readonly, receiving: !isFixed && dragged }">
     <li
       v-for="(color, index) in layers"
       :key="index"
-      :class="{ lifted: isLifted(index), open: index === open, over: index === over }"
-      :draggable="!compact"
+      :class="{ lifted: isLifted(index), open: isOpen(index), over: index === over }"
+      :draggable="!isFixed"
       @dragend="end"
-      @dragover="!compact && allow($event, index)"
+      @dragover="!isFixed && allow($event, index)"
       @dragstart="start($event, { index, kind: 'layer' }, color?.hex)"
       @drop.prevent="emit('drop', index)"
     >
-      <button
-        type="button"
+      <component
+        :is="readonly ? 'div' : 'button'"
+        :type="readonly ? undefined : 'button'"
         class="layer"
-        :aria-pressed="index === open"
-        @click="emit('select', index)"
+        :aria-pressed="readonly ? undefined : isOpen(index)"
+        @click="!readonly && emit('select', index)"
       >
         <VisuallyHidden>{{ `Layer ${index + 1}, ` }}</VisuallyHidden>
-        <svg v-if="!compact" class="grip" viewBox="0 0 12 20" aria-hidden="true">
+        <svg v-if="!isFixed" class="grip" viewBox="0 0 12 20" aria-hidden="true">
           <path d="M3 4h.01M9 4h.01M3 10h.01M9 10h.01M3 16h.01M9 16h.01" />
         </svg>
         <span
@@ -73,13 +102,13 @@ const noteOf = (index: number) => {
           <span v-if="color" class="kanji">{{ color.kanji }}</span>
           <span v-else class="muted">Empty</span>
           <span v-if="!compact" class="muted">
-            {{ [color && romajiOf(color), noteOf(index)].filter(Boolean).join(' · ') }}
+            {{ noteOf(index) }}
           </span>
         </span>
-      </button>
+      </component>
       <HexCode v-if="color" :key="color.hex" class="hex" :hex-code="color.hex" />
       <button
-        v-if="color && !compact"
+        v-if="color && !isFixed"
         type="button"
         class="quiet"
         :aria-label="`Empty layer ${index + 1}`"
@@ -122,7 +151,6 @@ li {
   }
 }
 
-/* While something is dragged, every row shows that it takes drops. */
 .receiving li {
   outline: 1px dashed #b5ad9e;
   outline-offset: -1px;
@@ -152,6 +180,14 @@ li {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.readonly li:hover {
+  background-color: transparent;
+}
+
+.readonly .layer {
+  cursor: default;
 }
 
 .layer:focus-visible {
@@ -193,7 +229,6 @@ li {
   }
 }
 
-/* The same dot as on the collar: this layer is the open one. */
 .open .swatch::after {
   content: '';
   width: 0.375rem;
@@ -219,7 +254,6 @@ li {
 
 .kanji,
 .muted {
-  /* Hiding the overflow would cut the descenders: leave them room without moving the rows. */
   overflow: hidden;
   margin-bottom: -0.1875rem;
   padding-bottom: 0.1875rem;
@@ -239,6 +273,15 @@ li {
 .muted {
   font-size: 0.75rem;
   color: #5b5750;
+}
+
+.compact .hex :deep(.tip-area) {
+  top: 50%;
+  right: 100%;
+  bottom: auto;
+  left: auto;
+
+  transform: translateY(-50%);
 }
 
 .hex {

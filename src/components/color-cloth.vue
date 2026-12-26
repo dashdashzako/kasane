@@ -13,19 +13,13 @@ const {
   worn = [],
 } = defineProps<{
   colors: readonly Color[]
-  /** One row of stripes per family, or horizontal bands stacked (on phones). */
   orientation?: 'horizontal' | 'vertical'
   selected?: string
-  /** The slugs of the colours in the layers. */
   worn?: readonly string[]
 }>()
 
 const emit = defineEmits<{
   place: [color: Color]
-  /**
-   * The colour under the pointer or keyboard focus, `null` once it leaves. It follows moves
-   * rather than entries: after a drop, Chrome enters again the place where the drag began.
-   */
   preview: [color: Color | null]
 }>()
 
@@ -35,7 +29,6 @@ const lifted = computed(() =>
   dragged.value?.kind === 'colour' ? dragged.value.color.hepburn : undefined,
 )
 
-/** Colours are links, so a click that opens a tab or a window does only that. */
 const onClick = (event: MouseEvent, color: Color) => {
   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     emit('place', color)
@@ -131,11 +124,6 @@ a {
   }
 }
 
-/*
- * Desktop: one row per family. Nothing moves under the pointer: the hovered or selected
- * stripe is only outlined, and its name shows in the header. A dot marks the ones
- * worn, which need no outline once picked.
- */
 .vertical {
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
@@ -172,7 +160,6 @@ a {
     height: 100%;
   }
 
-  /* Browsers leave a stripe hovered while another one is dragged. */
   &:not(:has(.lifted)) li:hover a,
   .lifted a,
   .selected:not(.worn) a {
@@ -195,7 +182,6 @@ a {
   }
 }
 
-/* Phones: bands stacked like folded cloth, tall enough to tap. */
 .horizontal {
   ol {
     flex-direction: column;

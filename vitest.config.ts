@@ -15,7 +15,6 @@ export default mergeConfig(
       coverage: {
         provider: 'v8',
         include: ['src/**/*.{ts,vue}'],
-        // App shell and router wiring are exercised by the Storybook tests, not unit tests.
         exclude: [
           'src/**/*.spec.ts',
           'src/**/*.stories.ts',
@@ -47,10 +46,8 @@ export default mergeConfig(
           plugins: [
             storybookTest({ configDir: fileURLToPath(new URL('./.storybook', import.meta.url)) }),
           ],
-          // Screenshots are compared in CI only (CI=true locally to try them anyway).
           define: {
             __VISUAL_REGRESSION__: JSON.stringify(Boolean(process.env.CI)),
-            // Set by Storybook itself outside Vitest (see src/router/index.ts).
             'import.meta.env.STORYBOOK': JSON.stringify('true'),
           },
           test: {
@@ -58,10 +55,8 @@ export default mergeConfig(
             setupFiles: ['.storybook/vitest.setup.ts'],
             browser: {
               enabled: true,
-              // Storybook turns file writes off unless asked: screenshots need them.
               api: { allowWrite: true },
               headless: true,
-              // Animations are gated on prefers-reduced-motion: disable them for stable screenshots.
               provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
               instances: [{ browser: 'chromium' }],
               viewport: { width: 1280, height: 800 },
@@ -69,8 +64,6 @@ export default mergeConfig(
                 toMatchScreenshot: {
                   comparatorName: 'pixelmatch',
                   comparatorOptions: {
-                    // Anti-aliased pixels are ignored already. A count rather than a ratio: 0.1 % of
-                    // a page is some 690 pixels, enough to miss a restyled button.
                     threshold: 0.1,
                     allowedMismatchedPixels: 10,
                   },

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { type Color, findColorByHepburn } from '@/data/colors'
+import { findLayering, robesOf } from '@/data/historical-layerings'
 
 import LayerList from './layer-list.vue'
 
@@ -101,5 +102,28 @@ describe('<layer-list>', () => {
     expect(queryByText(/Kurenai/)).toBeNull()
     expect(getByText(/#D7003A/)).not.toBeNull()
     expect(getAllByRole('listitem')[0]?.getAttribute('draggable')).toBe('false')
+  })
+
+  it('tells what the text says of each robe, unless its colour has changed', () => {
+    const robes = robesOf(findLayering('hana-yamabuki')!.versions[0]!)
+    const worn = robes.map((robe) => robe.color)
+    const { container } = render(LayerList, {
+      props: { layers: [color('aiiro'), ...worn.slice(1)], open: 0, robes },
+    })
+
+    expect(notesOf(container).slice(0, 2)).toEqual([
+      'Aiiro · lined with 黄 · outside',
+      'Anzuiro · for 淡朽葉 · lined with 黄',
+    ])
+    expect(notesOf(container)[5]).toBe('Tokiwairo · for 青 · unlined, next to the skin')
+  })
+
+  it('has nothing to act on when read-only, except the codes', () => {
+    const { container, queryByRole } = render(LayerList, {
+      props: { layers, open: 0, readonly: true },
+    })
+
+    expect(queryByRole('button', { name: /layer/i })).toBeNull()
+    expect(container.querySelector('.open, [draggable="true"]')).toBeNull()
   })
 })
