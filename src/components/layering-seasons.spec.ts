@@ -34,6 +34,10 @@ describe('<layering-seasons>', () => {
       'Ichijou Kanera. Nyokan kazarishou 女官飾抄. Ca. 1481. Manuscript copy, National Diet Library, Tokyo. https://dl.ndl.go.jp/pid/2541389.',
     )
 
+    expect(getByRole('link', { name: 'Bryant, Anthony J.' }).getAttribute('href')).toBe(
+      'https://sengokudaimyo.com/anthony-j-bryant',
+    )
+
     for (const { href } of bibliography) {
       expect(getByRole('link', { name: href }).getAttribute('href')).toBe(href)
     }

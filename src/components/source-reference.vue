@@ -6,7 +6,11 @@ defineProps<{ reference: Reference }>()
 
 <template>
   <span>
-    {{ reference.author.replace(/\.$/, '') }}.
+    <a v-if="reference.authorHref" :href="reference.authorHref" target="_blank" rel="noopener">{{
+      reference.author
+    }}</a>
+    <template v-else>{{ reference.author }}.</template>
+    {{ ' ' }}
     <template v-if="reference.page">“{{ reference.title }}.”</template>
     <template v-else>
       <cite>{{ reference.title }}</cite> {{ reference.titleKanji }}.

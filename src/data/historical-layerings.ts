@@ -5,6 +5,8 @@ export type TextId = 'donge' | 'masasuke' | 'nyokan'
 /** A bibliographic reference. */
 export type Reference = {
   author: string
+  /** A page about the author. */
+  authorHref?: string
   date?: string
   href: string
   /** The library, the site or the study it was read in. */
@@ -63,6 +65,7 @@ export const texts: readonly SourceText[] = [
 export const bibliography: readonly Reference[] = [
   {
     author: 'Bryant, Anthony J.',
+    authorHref: 'https://sengokudaimyo.com/anthony-j-bryant',
     href: 'https://sengokudaimyo.com/garb/kasane-no-irome',
     location: 'Sengoku Daimyo',
     note: 'The list that this page started from.',
