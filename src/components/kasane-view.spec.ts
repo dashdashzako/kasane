@@ -25,7 +25,7 @@ const linkTo = (hepburn: string) => document.getElementById(hepburn) as HTMLElem
 const collarOf = (panel: ReturnType<typeof renderView>['panel']) =>
   panel.getByRole('img').getAttribute('aria-label')
 
-const hintOf = (container: Element) => container.querySelector('.hint')?.textContent
+const tipOf = (container: Element) => container.querySelector('[role=tooltip]')?.textContent
 
 describe('<kasane-view>', () => {
   beforeEach(() => {
@@ -41,26 +41,26 @@ describe('<kasane-view>', () => {
     expect(queryByRole('group', { name: 'Colour families' })).toBeNull()
   })
 
-  it('names the colour under the pointer in the header', async () => {
+  it('names the colour under the pointer', async () => {
     const { container } = renderView()
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(hintOf(container)).toContain('Aiiro · #165E83')
+    expect(tipOf(container)).toContain('Aiiro · #165E83')
   })
 
   it('names the colour of the address until another one is hovered', async () => {
     const { container } = renderView({ selected: color('akaneiro') })
 
-    expect(hintOf(container)).toContain('Akaneiro · #B7282E')
+    expect(tipOf(container)).toContain('Akaneiro · #B7282E')
 
     await fireEvent.pointerMove(linkTo('aiiro').parentElement as Element)
 
-    expect(hintOf(container)).toContain('Aiiro · #165E83')
+    expect(tipOf(container)).toContain('Aiiro · #165E83')
 
     await fireEvent.pointerLeave(container.querySelector('.cloth .cloth') as Element)
 
-    expect(hintOf(container)).toContain('Akaneiro · #B7282E')
+    expect(tipOf(container)).toBeUndefined()
   })
 
   it('leaves the layers alone when a colour is opened from its address', () => {
@@ -237,16 +237,15 @@ describe('<kasane-view>', () => {
     const YAMABUKI = 'Kimono collar layering 杏色, 杏色, 杏色, 杏色, 杏色, 常磐色'
 
     it('tries the hovered layering, wears it on click, and restores it once changed', async () => {
-      const { container, getByRole, panel, rerender } = renderView({ tab: 'layerings', today })
+      const { getByRole, panel, rerender } = renderView({ tab: 'layerings', today })
       const tile = getByRole('button', { name: /^花山吹/ })
       const before = collarOf(panel)
 
-      expect(hintOf(container)).toContain('Hover a layering')
+      expect(panel.getByText(/Hover a layering/)).not.toBeNull()
 
       await fireEvent.pointerEnter(tile)
 
-      expect(hintOf(container)).toContain('Hana yamabuki · Kerria in flower')
-      expect(panel.getByText('Trying it on')).not.toBeNull()
+      expect(panel.getByText('Kerria in flower · trying it on')).not.toBeNull()
       expect(collarOf(panel)).toBe(YAMABUKI)
 
       await fireEvent.pointerLeave(tile)
@@ -298,11 +297,11 @@ describe('<kasane-view>', () => {
 
       await fireEvent.click(getByRole('button', { name: 'Wear it' }))
 
-      expect(panel.queryByText('Trying it on')).toBeNull()
+      expect(panel.queryByText(/trying it on/)).toBeNull()
 
       await fireEvent.click(panel.getByRole('button', { name: 'Undo' }))
 
-      expect(panel.getByText('Trying it on')).not.toBeNull()
+      expect(panel.getByText(/trying it on/)).not.toBeNull()
       expect(collarOf(panel)).toBe(YAMABUKI)
     })
 

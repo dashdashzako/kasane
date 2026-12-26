@@ -17,7 +17,7 @@ const emit = defineEmits<{ restore: [] }>()
 
 const status = computed(() => {
   if (trying) {
-    return 'Trying it on'
+    return `${origin.layering.gloss} · trying it on`
   }
 
   const { changed, layering } = origin

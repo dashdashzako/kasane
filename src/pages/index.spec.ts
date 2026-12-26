@@ -32,7 +32,7 @@ describe('page', () => {
     const { getByRole, getByText } = await renderAt('/color/akaneiro')
 
     expect(getByText('#B7282E')).not.toBeNull()
-    expect(getByText('あかねいろ').tagName).toBe('RT')
+    expect(getByText('あかねいろ')).not.toBeNull()
     expect(getByRole('link', { name: '茜色 あかねいろ' }).getAttribute('aria-current')).toBe('true')
   })
 

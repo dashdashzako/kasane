@@ -14,7 +14,7 @@ import LayeringSheet from '@/components/layering-sheet.vue'
 import { useBrowserCapabilities } from '@/composables/use-browser-capabilities'
 import { useLayerDrag } from '@/composables/use-layer-drag'
 import { useLayers } from '@/composables/use-layers'
-import { romajiOf, sortForCloth, traitsOf } from '@/data/color-science'
+import { sortForCloth, traitsOf } from '@/data/color-science'
 import { colors } from '@/data/colors'
 import {
   type HistoricalLayering,
@@ -67,10 +67,9 @@ const {
   wear,
   wearLayering,
 } = useLayers()
-const { dragged, leave, take } = useLayerDrag()
+const { leave, take } = useLayerDrag()
 
 const family = ref<null | number>(null)
-const previewed = ref<Color | null>(null)
 
 const router = useRouter()
 
@@ -109,7 +108,6 @@ const look = (item: HistoricalLayering | null) => {
 
 watch([opened, () => tab], () => {
   looked.value = null
-  previewed.value = null
   tryColor(null)
   tryIdea(null)
 })
@@ -128,15 +126,10 @@ const restore = () => {
   }
 }
 
-const named = computed(() =>
-  dragged.value?.kind === 'colour' ? dragged.value.color : (previewed.value ?? selected),
-)
-
 const worn = computed(() => layers.value.flatMap((color) => (color ? [color.hepburn] : [])))
 
 const preview = (color: Color | null) => {
   if (!isPhone.value) {
-    previewed.value = color
     tryColor(color)
   }
 }
@@ -196,30 +189,6 @@ watchEffect(
           >Layerings</router-link
         >
       </nav>
-      <p v-if="!isPhone && !(tab === 'layerings' && layering)" class="hint">
-        <template v-if="tab === 'layerings'">
-          <template v-if="looked">
-            <span class="kanji">{{ looked.kanji }}</span>
-            <span class="text">{{ looked.name }} · {{ looked.gloss }}</span>
-          </template>
-          <span v-else class="text">Hover a layering to try it on, click to wear it</span>
-        </template>
-        <template v-else-if="named">
-          <span class="swatch" :style="{ backgroundColor: named.hex }" />
-          <span class="kanji">
-            <ruby
-              >{{ named.kanji }}<rp>(</rp><rt>{{ named.reading }}</rt
-              ><rp>)</rp></ruby
-            >
-          </span>
-          <span class="text"
-            >{{ romajiOf(named) }} · <code>{{ named.hex }}</code></span
-          >
-        </template>
-        <span v-else class="text"
-          >Hover the cloth to try a colour on the open layer, click to keep it</span
-        >
-      </p>
     </header>
 
     <template v-if="tab === 'layerings'">
@@ -369,57 +338,6 @@ h1 rt {
     &[aria-current] {
       background-color: #e9e1cf;
     }
-  }
-}
-
-.hint {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-
-  overflow: hidden;
-  flex: 0 0 100%;
-
-  min-width: 0;
-  height: 2.5rem;
-  margin: 0;
-  line-height: 1;
-
-  font-size: 0.8125rem;
-  color: #5b5750;
-
-  .swatch {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
-  }
-
-  .kanji {
-    flex: none;
-    font-size: 1.25rem;
-    white-space: nowrap;
-    color: #2b2b2b;
-
-    ruby {
-      ruby-align: center;
-    }
-
-    rt {
-      ruby-align: space-around;
-      font-size: 0.625rem;
-      color: #5b5750;
-    }
-  }
-
-  .text {
-    overflow: hidden;
-    min-width: 0;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 

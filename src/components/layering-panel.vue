@@ -62,7 +62,9 @@ const hint = computed(() => {
     return 'Drop it on a layer, below or on the collar.'
   }
 
-  return readonly ? 'Your own colours.' : 'Open a layer, then try colours from the cloth.'
+  return readonly
+    ? 'Your own colours. Hover a layering to try it on.'
+    : 'Open a layer, then try colours from the cloth.'
 })
 </script>
 
