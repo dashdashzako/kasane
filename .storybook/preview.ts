@@ -11,8 +11,9 @@ setup((app) => {
 })
 
 const preview: Preview = {
-  beforeEach: () => {
+  beforeEach: async () => {
     localStorage.clear()
+    await router.replace('/')
   },
   parameters: {
     layout: 'fullscreen',
